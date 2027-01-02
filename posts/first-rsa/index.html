@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>初识 RSA：n=p³q² 分解与 MD5 密钥 | 春将近的小窝</title><meta name="author" content="春将近"><meta name="copyright" content="春将近"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="青岑CTF 密码题，n&#x3D;p³q² 特殊分解加 MD5 密钥解密。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="初识 RSA：n&#x3D;p³q² 分解与 MD5 密钥">
+<meta property="og:url" content="https://chunjiangjin.us.ci/posts/first-rsa/index.html">
+<meta property="og:site_name" content="春将近的小窝">
+<meta property="og:description" content="青岑CTF 密码题，n&#x3D;p³q² 特殊分解加 MD5 密钥解密。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://chunjiangjin.us.ci/assets/images/cover-why-write-blog.webp">
+<meta property="article:published_time" content="2026-12-29T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-29T16:00:00.000Z">
+<meta property="article:author" content="春将近">
+<meta property="article:tag" content="CTF">
+<meta property="article:tag" content="密码">
+<meta property="article:tag" content="RSA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://chunjiangjin.us.ci/assets/images/cover-why-write-blog.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "初识 RSA：n=p³q² 分解与 MD5 密钥",
+  "url": "https://chunjiangjin.us.ci/posts/first-rsa/",
+  "image": "https://chunjiangjin.us.ci/assets/images/cover-cumulonimbus.webp",
+  "datePublished": "2026-12-29T16:00:00.000Z",
+  "dateModified": "2026-12-29T16:00:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "春将近",
+      "url": "https://chunjiangjin.us.ci"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/chunjiangjin-preview/assets/images/avatar.png"><link rel="canonical" href="https://chunjiangjin.us.ci/posts/first-rsa/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/chunjiangjin-preview/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/chunjiangjin-preview/',
+  algolia: undefined,
+  localSearch: {"path":"/chunjiangjin-preview/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '初识 RSA：n=p³q² 分解与 MD5 密钥',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/chunjiangjin-preview/css/custom.css?v=20270102-hexo14"><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/chunjiangjin-preview/atom.xml" title="春将近的小窝" type="application/atom+xml">
+</head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@1.3.1/themes/blue/pace-theme-minimal.min.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js@1.3.1/pace.min.js"></script><div class="bg-animation" id="web_bg" style="background-image: url(/chunjiangjin-preview/assets/images/bg-home-desktop.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/avatar.png" onerror="this.onerror=null;this.src='/chunjiangjin-preview/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/chunjiangjin-preview/archives/"><div class="headline">文章</div><div class="length-num">5</div></a><a href="/chunjiangjin-preview/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/chunjiangjin-preview/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/archives/"><i class="fa-fw fas fa-archive"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/dynamic/"><i class="fa-fw fas fa-comment"></i><span> 碎碎念</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/friends/"><i class="fa-fw fas fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/chunjiangjin-preview/assets/images/cover-cumulonimbus.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/chunjiangjin-preview/"><span class="site-name">春将近的小窝</span></a><a class="nav-page-title" href="/chunjiangjin-preview/"><span class="site-name">初识 RSA：n=p³q² 分解与 MD5 密钥</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/archives/"><i class="fa-fw fas fa-archive"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/dynamic/"><i class="fa-fw fas fa-comment"></i><span> 碎碎念</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/friends/"><i class="fa-fw fas fa-link"></i><span> 友人帐</span></a></div><div class="menus_item"><a class="site-page" href="/chunjiangjin-preview/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">初识 RSA：n=p³q² 分解与 MD5 密钥</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-29T16:00:00.000Z" title="发表于 2026-12-30 00:00:00">2026-12-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-29T16:00:00.000Z" title="更新于 2026-12-30 00:00:00">2026-12-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/chunjiangjin-preview/categories/%E5%AF%86%E7%A0%81/">密码</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">269</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>2 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="初识-RSA"><a href="#初识-RSA" class="headerlink" title="初识 RSA"></a>初识 RSA</h1><blockquote>
+<p>密码 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p>
+</blockquote>
+<p>好像很标准，又好像不太标准（MD5 码怎么解呢？好像有在线工具）</p>
+<p>一句话：n &#x3D; p³·q² 的非标准 RSA，p 被 key 异或藏起来，key 的 MD5 给了。</p>
+<h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>附件 Cry___rsa.py：e&#x3D;65537，n&#x3D;pow(p,3)*pow(q,2)，P&#x3D;p^(bytes_to_long(key))，KEY&#x3D;md5(key)，key 6 字节。注释给了 KEY&#x2F;P&#x2F;n&#x2F;c。</p>
+<h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>三处薄弱点叠加：</p>
+<ol>
+<li>n&#x3D;p³q²，phi 不再是 (p-1)(q-1)，按质因数重数算 phi&#x3D;p²(p-1)·q(q-1)。</li>
+<li>P&#x3D;p⊕key，key 只有 6 字节&#x3D;48bit，p 是 512bit，异或只扰动 p 低 48 位，高位完好。拿到 key 就能还原 p。</li>
+<li>KEY&#x3D;md5(key) 直接给了，key 短且是常见词，cmd5 在线查得 crypto。</li>
+</ol>
+<p>攻击路径：查 MD5 得 key → p&#x3D;P^bytes_to_long(key) → q&#x3D;isqrt(n&#x2F;&#x2F;p³)（验证 p³q²&#x3D;&#x3D;n）→ phi&#x3D;p²(p-1)q(q-1) → d&#x3D;inverse(e,phi) → m&#x3D;pow(c,d,n)。</p>
+<h2 id="坑"><a href="#坑" class="headerlink" title="坑"></a>坑</h2><ul>
+<li>phi 不能套标准 (p-1)(q-1)，n&#x3D;p³q² 时 phi&#x3D;p²(p-1)q(q-1)。</li>
+</ul>
+<h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> Crypto.Util.number <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">import</span> gmpy2</span><br><span class="line">key = <span class="string">b&#x27;crypto&#x27;</span>   <span class="comment"># md5 5ae9b7f211e23aac3df5f2b8f3b8eada cmd5 查</span></span><br><span class="line">p = P ^ bytes_to_long(key)</span><br><span class="line">q = gmpy2.<span class="title function_ invoke__">iroot</span>(n // p**<span class="number">3</span>, <span class="number">2</span>)[<span class="number">0</span>]</span><br><span class="line">phi = p*p*(p-<span class="number">1</span>)*q*(q-<span class="number">1</span>)</span><br><span class="line">d = inverse(<span class="number">65537</span>, phi)</span><br><span class="line">m = <span class="built_in">pow</span>(c, d, n)</span><br><span class="line"><span class="built_in">print</span>(long_to_bytes(m))</span><br></pre></td></tr></table></figure>
+
+<h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><p><code>flag&#123;W3lc0me_t0_4h3_w0rl4_0f_Cryptoooo!&#125;</code></p>
+<h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>非标准 RSA 先看 n 的构成再写 phi。p 被异或就找 key，key 短就 MD5 在线查。异或泄露看比特长度差：key 比 p 短多少，高位就泄露多少。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://chunjiangjin.us.ci">春将近</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://chunjiangjin.us.ci/posts/first-rsa/">https://chunjiangjin.us.ci/posts/first-rsa/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://chunjiangjin.us.ci" target="_blank">春将近的小窝</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/chunjiangjin-preview/tags/CTF/">CTF</a><a class="post-meta__tags" href="/chunjiangjin-preview/tags/%E5%AF%86%E7%A0%81/">密码</a><a class="post-meta__tags" href="/chunjiangjin-preview/tags/RSA/">RSA</a></div><div class="post-share"><div class="social-share" data-image="/chunjiangjin-preview/assets/images/cover-cumulonimbus.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/chunjiangjin-preview/posts/why-write-blog/" title="为什么写博客"><img class="cover" src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/cover-why-write-blog.webp" onerror="onerror=null;src='/chunjiangjin-preview/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">为什么写博客</div></div><div class="info-2"><div class="info-item-1">为什么写博客Hello，大家好，我是春将近，大二，学信息安全的。 这两年多学的东西不少，但说实话，留下来的不多。笔记记得到处都是，文档一个地方、截图一个地方，过段时间想找，找不到。有些问题明明遇到过，第二次碰上还是得从头查，查的时候就想，当时写下来多好。 这段时间打了一下比赛，也在学 CTF，水平一般，正在补。打比赛最大的感受是，有些题型没练过，赛场上直接卡住；平时觉得会的东西，写不出来的原因往往是当时没真正搞懂，只是记住了步骤。 所以开了这个博客，「春将近的小窝」。 这里主要写 wp、打靶记录、学习记录，就是我学到的东西，一篇解决一个小问题，尽量写得零基础也能看懂。我也还在学，不是什么大佬，就是比刚入门的人多走了一步，把这一步讲清楚。刚入学、或者想往这行走的人，应该能用上。中间也会混一点生活随笔，分开标了，不想看跳过就行。 更新不保证快，但每篇我都会自己先做一遍，能跑通再发。写错了会改，改了哪会标出来。欢迎评论提意见，写错了直接指出来，我改。有问题也可以问，我知道的就答，不知道的直说。 那么，开始吧。 </div></div></div></a><a class="pagination-related" href="/chunjiangjin-preview/posts/bluescreen-forensics/" title="蓝屏取证：WinDbg 分析 Minidump 找崩溃进程"><img class="cover" src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/cover-cloud.webp" onerror="onerror=null;src='/chunjiangjin-preview/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">蓝屏取证：WinDbg 分析 Minidump 找崩溃进程</div></div><div class="info-2"><div class="info-item-1">蓝屏取证（no-revolution-fail） 取证 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级  小吉的机械革命笔记本又双叒叕蓝屏了！这次他不想再坐以待毙！他发来了他在 C:\Windows\Minidump\ 下的蓝屏文件，请你帮忙分析一下，让机革摆脱舍友的歧视。听说大伙看蓝屏日志都用的是 WinDbg，操作也很简单，好像要敲什么 !analyze -v？ 一句话：给一个蓝屏小转储 dmp，找出终止代码和故障进程，拼 flag。 入口附件 071825-14921-01.dmp + flag.txt，格式 flag&#123;崩溃类型(蓝屏终止代码)_故障进程&#125;。题目提示 WinDbg !analyze -v。 逻辑小转储（Mini Kernel Dump）记录了 BugCheck 代码和参数。!analyze -v 自动分析输出 PROCESS_NAME &#x2F; CRITICAL_PROCESS，就是故障进程。 原理：0xEF CRITICAL_PROCESS_DIED：关键系统进程（csrss&#x2F;wininit&#x2F;winlogon...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/chunjiangjin-preview/posts/puzzle-reverse/" title="PUZZLE：青岑CTF 逆向 flag 碎片拼接"><img class="cover" src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/cover-cat.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-29</div><div class="info-item-2">PUZZLE：青岑CTF 逆向 flag 碎片拼接</div></div><div class="info-2"><div class="info-item-1">咦？存在于这个程序中的 FLAG 貌似被人打碎了。你能找到 FLAG 的碎片并拼凑出完整的 FLAG 吗？ 入口PE32+ x86-64，符号没剥离。strings 先扫一遍，提示全在里面：函数名奇怪、奇怪字符串、格式 flag&#123;part1part2part3part4&#125;。 逻辑四个碎片四个藏法：  part1：Puzzle_Challenge() 里字符串拼接，&quot;Do_&quot; + &quot;Y0u_&quot; &#x3D; Do_Y0u_ part2：函数名 Like_7his_Jig，函数体只是提示 part3：Its_about_part3() 里 .data 段头 8 字节 XOR 0xAD，DE ED DA F2 DD D8 D7 D7 解出 s@w_puzz part4：.rdata 开头的奇怪字符串 1e_Gam3  原理：符号未剥离的 PE，函数名、字符串、.data&#x2F;.rdata 段内容都明文躺在文件里，strings 就能扫到大部分。part3 用单字节 XOR 0xAD 只是防 strings 直接看到，密钥...</div></div></div></a><a class="pagination-related" href="/chunjiangjin-preview/posts/qingcen-web-orange/" title="搞点哦润吉吃吃：青岑CTF Web 登录后 3 秒算 token"><img class="cover" src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/cover-whale.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-29</div><div class="info-item-2">搞点哦润吉吃吃：青岑CTF Web 登录后 3 秒算 token</div></div><div class="info-2"><div class="info-item-1">搞点哦润吉吃吃🍊 Web ｜ 青岑CTF ｜ 2026-12-29 ｜ 初级  Doro 把橘子锁进保险冰箱，登录后 3 秒内算出 token 就能开。 入口登录页看源码，表单下面一行注释直接把账号密码写出来了： 1&lt;!-- 唔...这个密码有点难记，但是我已经记好了 Doro/Doro_nJlPVs_@123 --&gt;  逻辑登录后点「开始验证」，POST /start_challenge 返回： 1&#123;&quot;expression&quot;: &quot;token = (1798550203 * 75158) ^ 0xf8bb99&quot;, &quot;multiplier&quot;: 75158, &quot;xor_value&quot;: &quot;0xf8bb99&quot;&#125;  3 秒内把算出的 token POST 到 /verify_token。参数全给了，剩下就是速度，脚本解决。 顺带一提，参数也存在 Flask session 里。session cookie 只签名不加密，点开头是 zlib 压缩，base64...</div></div></div></a><a class="pagination-related" href="/chunjiangjin-preview/posts/bluescreen-forensics/" title="蓝屏取证：WinDbg 分析 Minidump 找崩溃进程"><img class="cover" src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/cover-cloud.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-30</div><div class="info-item-2">蓝屏取证：WinDbg 分析 Minidump 找崩溃进程</div></div><div class="info-2"><div class="info-item-1">蓝屏取证（no-revolution-fail） 取证 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级  小吉的机械革命笔记本又双叒叕蓝屏了！这次他不想再坐以待毙！他发来了他在 C:\Windows\Minidump\ 下的蓝屏文件，请你帮忙分析一下，让机革摆脱舍友的歧视。听说大伙看蓝屏日志都用的是 WinDbg，操作也很简单，好像要敲什么 !analyze -v？ 一句话：给一个蓝屏小转储 dmp，找出终止代码和故障进程，拼 flag。 入口附件 071825-14921-01.dmp + flag.txt，格式 flag&#123;崩溃类型(蓝屏终止代码)_故障进程&#125;。题目提示 WinDbg !analyze -v。 逻辑小转储（Mini Kernel Dump）记录了 BugCheck 代码和参数。!analyze -v 自动分析输出 PROCESS_NAME &#x2F; CRITICAL_PROCESS，就是故障进程。 原理：0xEF CRITICAL_PROCESS_DIED：关键系统进程（csrss&#x2F;wininit&#x2F;winlogon...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/chunjiangjin-preview/img/loading.gif" data-original="/chunjiangjin-preview/assets/images/avatar.png" onerror="this.onerror=null;this.src='/chunjiangjin-preview/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">春将近</div><div class="author-info-description">信息安全学习者，记录 CTF、打靶与学习过程。</div><div class="site-data"><a href="/chunjiangjin-preview/archives/"><div class="headline">文章</div><div class="length-num">5</div></a><a href="/chunjiangjin-preview/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/chunjiangjin-preview/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/chun-jiang-jin"><i class="fab fa-github"></i><span>GitHub</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/chun-jiang-jin" target="_blank" title="GitHub"><i class="fab fa-github" style="color: #24292e;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">小窝刚搭好，文章慢慢写。打题记录和生活碎片都在这，欢迎常来坐坐。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content is-expand"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%88%9D%E8%AF%86-RSA"><span class="toc-number">1.</span> <span class="toc-text">初识 RSA</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A5%E5%8F%A3"><span class="toc-number">1.1.</span> <span class="toc-text">入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%BB%E8%BE%91"><span class="toc-number">1.2.</span> <span class="toc-text">逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9D%91"><span class="toc-number">1.3.</span> <span class="toc-text">坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#exp"><span class="toc-number">1.4.</span> <span class="toc-text">exp</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#flag"><span class="toc-number">1.5.</span> <span class="toc-text">flag</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E7%9B%98"><span class="toc-number">1.6.</span> <span class="toc-text">复盘</span></a></li></ol></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2027 By 春将近</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/chunjiangjin-preview/js/utils.js?v=5.7.3"></script><script src="/chunjiangjin-preview/js/main.js?v=5.7.3"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.15/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/meting@2.0.1/dist/Meting.min.js"></script><script src="/chunjiangjin-preview/js/custom.js?v=20270102-hexo14"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜文章、题目、关键词" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/chunjiangjin-preview/js/search/local-search.js?v=5.7.3"></script></div></div>
+        <style>
+            [bg-lazy] {
+                background-image: none !important;
+                background-color: #eee !important;
+            }
+        </style>
+        <script>
+            window.imageLazyLoadSetting = {
+                isSPA: false,
+                preloadRatio: 1,
+                processImages: null,
+            };
+        </script><script>window.addEventListener("load",function(){var t=/\.(gif|jpg|jpeg|tiff|png)$/i,r=/^data:image\/[a-z\d\-\.\+]+;base64,/;Array.prototype.slice.call(document.querySelectorAll("img[data-original]")).forEach(function(a){var e=a.parentNode;"A"===e.tagName&&(t.test(e.href)||r.test(e.href))&&(e.href=a.dataset.original)})});</script><script>(r=>{r.imageLazyLoadSetting.processImages=t;var a=r.imageLazyLoadSetting.isSPA,o=r.imageLazyLoadSetting.preloadRatio||1,d=i();function i(){var t=Array.prototype.slice.call(document.querySelectorAll("img[data-original]")),e=Array.prototype.slice.call(document.querySelectorAll("[bg-lazy]"));return t.concat(e)}function t(t){(a||t)&&(d=i());for(var e,n=0;n<d.length;n++)0<=(e=(e=d[n]).getBoundingClientRect()).bottom&&0<=e.left&&e.top<=(r.innerHeight*o||document.documentElement.clientHeight*o)&&(()=>{var t,e,a,o,i=d[n];e=function(){d=d.filter(function(t){return i!==t}),r.imageLazyLoadSetting.onImageLoaded&&r.imageLazyLoadSetting.onImageLoaded(i)},(t=i).dataset.loaded||(t.hasAttribute("bg-lazy")?(t.removeAttribute("bg-lazy"),e&&e()):(a=new Image,o=t.getAttribute("data-original"),a.onload=function(){t.src=o,t.removeAttribute("data-original"),t.setAttribute("data-loaded",!0),e&&e()},a.onerror=function(){t.removeAttribute("data-original"),t.setAttribute("data-loaded",!1),t.src=o},t.src!==o&&(a.src=o)))})()}function e(){clearTimeout(t.tId),t.tId=setTimeout(t,500)}t(),document.addEventListener("scroll",e),r.addEventListener("resize",e),r.addEventListener("orientationchange",e)})(this);</script></body></html>

@@ -4,9 +4,9 @@
     <name>春将近</name>
   </author>
   <generator uri="https://hexo.io/">Hexo</generator>
-  <id>https://chunjiangjin.us.ci/</id>
-  <link href="https://chunjiangjin.us.ci/" rel="alternate"/>
-  <link href="https://chunjiangjin.us.ci/atom.xml" rel="self"/>
+  <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/</id>
+  <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/" rel="alternate"/>
+  <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/atom.xml" rel="self"/>
   <rights>All rights reserved 2027, 春将近</rights>
   <subtitle>信息安全学习者，记录打题与成长</subtitle>
   <title>春将近的小窝</title>
@@ -15,16 +15,16 @@
     <author>
       <name>春将近</name>
     </author>
-    <category term="学习记录" scheme="https://chunjiangjin.us.ci/categories/%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/"/>
-    <category term="博客" scheme="https://chunjiangjin.us.ci/tags/%E5%8D%9A%E5%AE%A2/"/>
-    <category term="学习记录" scheme="https://chunjiangjin.us.ci/tags/%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/"/>
+    <category term="学习记录" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/categories/%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/"/>
+    <category term="博客" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/%E5%8D%9A%E5%AE%A2/"/>
+    <category term="学习记录" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/"/>
     <content>
       <![CDATA[<h1 id="为什么写博客"><a href="#为什么写博客" class="headerlink" title="为什么写博客"></a>为什么写博客</h1><p>Hello，大家好，我是春将近，大二，学信息安全的。</p><p>这两年多学的东西不少，但说实话，留下来的不多。笔记记得到处都是，文档一个地方、截图一个地方，过段时间想找，找不到。有些问题明明遇到过，第二次碰上还是得从头查，查的时候就想，当时写下来多好。</p><p>这段时间打了一下比赛，也在学 CTF，水平一般，正在补。打比赛最大的感受是，有些题型没练过，赛场上直接卡住；平时觉得会的东西，写不出来的原因往往是当时没真正搞懂，只是记住了步骤。</p><p>所以开了这个博客，「春将近的小窝」。</p><p>这里主要写 wp、打靶记录、学习记录，就是我学到的东西，一篇解决一个小问题，尽量写得零基础也能看懂。我也还在学，不是什么大佬，就是比刚入门的人多走了一步，把这一步讲清楚。刚入学、或者想往这行走的人，应该能用上。中间也会混一点生活随笔，分开标了，不想看跳过就行。</p><p>更新不保证快，但每篇我都会自己先做一遍，能跑通再发。写错了会改，改了哪会标出来。欢迎评论提意见，写错了直接指出来，我改。有问题也可以问，我知道的就答，不知道的直说。</p><p>那么，开始吧。</p>]]>
     </content>
-    <id>https://chunjiangjin.us.ci/posts/why-write-blog/</id>
-    <link href="https://chunjiangjin.us.ci/posts/why-write-blog/"/>
+    <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/why-write-blog/</id>
+    <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/why-write-blog/"/>
     <published>2026-12-31T16:00:00.000Z</published>
-    <summary>信息安全学习者，记录打题与成长。主要写 wp、打靶记录、学习记录，一篇解决一个小问题。</summary>
+    <summary>为什么开这个博客：把打题、打靶和学习过程写下来，一篇解决一个小问题，零基础也能看懂。</summary>
     <title>为什么写博客</title>
     <updated>2026-12-31T16:00:00.000Z</updated>
   </entry>
@@ -32,15 +32,15 @@
     <author>
       <name>春将近</name>
     </author>
-    <category term="取证" scheme="https://chunjiangjin.us.ci/categories/%E5%8F%96%E8%AF%81/"/>
-    <category term="CTF" scheme="https://chunjiangjin.us.ci/tags/CTF/"/>
-    <category term="取证" scheme="https://chunjiangjin.us.ci/tags/%E5%8F%96%E8%AF%81/"/>
-    <category term="WinDbg" scheme="https://chunjiangjin.us.ci/tags/WinDbg/"/>
+    <category term="Misc 杂项" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/categories/Misc/"/>
+    <category term="CTF" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/CTF/"/>
+    <category term="取证" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/%E5%8F%96%E8%AF%81/"/>
+    <category term="WinDbg" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/WinDbg/"/>
     <content>
-      <![CDATA[<h1 id="蓝屏取证（no-revolution-fail）"><a href="#蓝屏取证（no-revolution-fail）" class="headerlink" title="蓝屏取证（no-revolution-fail）"></a>蓝屏取证（no-revolution-fail）</h1><blockquote><p>取证 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p></blockquote><p>小吉的机械革命笔记本又双叒叕蓝屏了！这次他不想再坐以待毙！他发来了他在 C:\Windows\Minidump\ 下的蓝屏文件，请你帮忙分析一下，让机革摆脱舍友的歧视。听说大伙看蓝屏日志都用的是 WinDbg，操作也很简单，好像要敲什么 !analyze -v？</p><p>一句话：给一个蓝屏小转储 dmp，找出终止代码和故障进程，拼 flag。</p><h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>附件 <code>071825-14921-01.dmp</code> + flag.txt，格式 <code>flag&#123;崩溃类型(蓝屏终止代码)_故障进程&#125;</code>。题目提示 WinDbg <code>!analyze -v</code>。</p><h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>小转储（Mini Kernel Dump）记录了 BugCheck 代码和参数。<code>!analyze -v</code> 自动分析输出 PROCESS_NAME &#x2F; CRITICAL_PROCESS，就是故障进程。</p><p>原理：0xEF CRITICAL_PROCESS_DIED：关键系统进程（csrss&#x2F;wininit&#x2F;winlogon&#x2F;svchost 等标记为 critical）退出时内核主动蓝屏，防止系统带病运行。Arg1 是死亡进程对象地址，Arg2&#x3D;0 表示进程死（&#x3D;1 是线程死）。!analyze -v 读转储里的 BugCheck 参数和进程对象，解析出 PROCESS_NAME。</p><h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">WinDbg → File → Open dump file → 选 071825-14921-01.dmp</span><br><span class="line">命令框: !analyze -v</span><br><span class="line">看输出:</span><br><span class="line">  CRITICAL_PROCESS_DIED (ef)</span><br><span class="line">  PROCESS_NAME: svchost.exe</span><br><span class="line">  CRITICAL_PROCESS: svchost.exe</span><br></pre></td></tr></table></figure><h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><p><code>flag&#123;CRITICAL_PROCESS_DIED_svchost.exe&#125;</code></p><h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>蓝屏题标准流程：WinDbg 打开 dmp → !analyze -v → 读 BugCheck 名 + PROCESS_NAME。0xEF &#x3D; CRITICAL_PROCESS_DIED，关键系统进程死了就蓝屏，这次死的是 svchost.exe。</p>]]>
+      <![CDATA[<h1 id="蓝屏取证（no-revolution-fail）"><a href="#蓝屏取证（no-revolution-fail）" class="headerlink" title="蓝屏取证（no-revolution-fail）"></a>蓝屏取证（no-revolution-fail）</h1><blockquote><p>Misc 杂项 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p></blockquote><p>小吉的机械革命笔记本又双叒叕蓝屏了！这次他不想再坐以待毙！他发来了他在 C:\Windows\Minidump\ 下的蓝屏文件，请你帮忙分析一下，让机革摆脱舍友的歧视。听说大伙看蓝屏日志都用的是 WinDbg，操作也很简单，好像要敲什么 !analyze -v？</p><p>一句话：给一个蓝屏小转储 dmp，找出终止代码和故障进程，拼 flag。</p><h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>附件 <code>071825-14921-01.dmp</code> + flag.txt，格式 <code>flag&#123;崩溃类型(蓝屏终止代码)_故障进程&#125;</code>。题目提示 WinDbg <code>!analyze -v</code>。</p><h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>小转储（Mini Kernel Dump）记录了 BugCheck 代码和参数。<code>!analyze -v</code> 自动分析输出 PROCESS_NAME &#x2F; CRITICAL_PROCESS，就是故障进程。</p><p>原理：0xEF CRITICAL_PROCESS_DIED：关键系统进程（csrss&#x2F;wininit&#x2F;winlogon&#x2F;svchost 等标记为 critical）退出时内核主动蓝屏，防止系统带病运行。Arg1 是死亡进程对象地址，Arg2&#x3D;0 表示进程死（&#x3D;1 是线程死）。!analyze -v 读转储里的 BugCheck 参数和进程对象，解析出 PROCESS_NAME。</p><h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">WinDbg → File → Open dump file → 选 071825-14921-01.dmp</span><br><span class="line">命令框: !analyze -v</span><br><span class="line">看输出:</span><br><span class="line">  CRITICAL_PROCESS_DIED (ef)</span><br><span class="line">  PROCESS_NAME: svchost.exe</span><br><span class="line">  CRITICAL_PROCESS: svchost.exe</span><br></pre></td></tr></table></figure><h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><p><code>flag&#123;CRITICAL_PROCESS_DIED_svchost.exe&#125;</code></p><h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>蓝屏题标准流程：WinDbg 打开 dmp → !analyze -v → 读 BugCheck 名 + PROCESS_NAME。0xEF &#x3D; CRITICAL_PROCESS_DIED，关键系统进程死了就蓝屏，这次死的是 svchost.exe。</p>]]>
     </content>
-    <id>https://chunjiangjin.us.ci/posts/bluescreen-forensics/</id>
-    <link href="https://chunjiangjin.us.ci/posts/bluescreen-forensics/"/>
+    <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/bluescreen-forensics/</id>
+    <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/bluescreen-forensics/"/>
     <published>2026-12-29T16:00:00.000Z</published>
     <summary>青岑CTF 蓝屏取证题，用 WinDbg !analyze -v 分析 Minidump，定位崩溃进程。</summary>
     <title>蓝屏取证：WinDbg 分析 Minidump 找崩溃进程</title>
@@ -50,15 +50,15 @@
     <author>
       <name>春将近</name>
     </author>
-    <category term="密码" scheme="https://chunjiangjin.us.ci/categories/%E5%AF%86%E7%A0%81/"/>
-    <category term="CTF" scheme="https://chunjiangjin.us.ci/tags/CTF/"/>
-    <category term="密码" scheme="https://chunjiangjin.us.ci/tags/%E5%AF%86%E7%A0%81/"/>
-    <category term="RSA" scheme="https://chunjiangjin.us.ci/tags/RSA/"/>
+    <category term="Crypto 密码" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/categories/%E5%AF%86%E7%A0%81/"/>
+    <category term="CTF" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/CTF/"/>
+    <category term="密码" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/%E5%AF%86%E7%A0%81/"/>
+    <category term="RSA" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/RSA/"/>
     <content>
       <![CDATA[<h1 id="初识-RSA"><a href="#初识-RSA" class="headerlink" title="初识 RSA"></a>初识 RSA</h1><blockquote><p>密码 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p></blockquote><p>好像很标准，又好像不太标准（MD5 码怎么解呢？好像有在线工具）</p><p>一句话：n &#x3D; p³·q² 的非标准 RSA，p 被 key 异或藏起来，key 的 MD5 给了。</p><h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>附件 Cry___rsa.py：e&#x3D;65537，n&#x3D;pow(p,3)*pow(q,2)，P&#x3D;p^(bytes_to_long(key))，KEY&#x3D;md5(key)，key 6 字节。注释给了 KEY&#x2F;P&#x2F;n&#x2F;c。</p><h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>三处薄弱点叠加：</p><ol><li>n&#x3D;p³q²，phi 不再是 (p-1)(q-1)，按质因数重数算 phi&#x3D;p²(p-1)·q(q-1)。</li><li>P&#x3D;p⊕key，key 只有 6 字节&#x3D;48bit，p 是 512bit，异或只扰动 p 低 48 位，高位完好。拿到 key 就能还原 p。</li><li>KEY&#x3D;md5(key) 直接给了，key 短且是常见词，cmd5 在线查得 crypto。</li></ol><p>攻击路径：查 MD5 得 key → p&#x3D;P^bytes_to_long(key) → q&#x3D;isqrt(n&#x2F;&#x2F;p³)（验证 p³q²&#x3D;&#x3D;n）→ phi&#x3D;p²(p-1)q(q-1) → d&#x3D;inverse(e,phi) → m&#x3D;pow(c,d,n)。</p><h2 id="坑"><a href="#坑" class="headerlink" title="坑"></a>坑</h2><ul><li>phi 不能套标准 (p-1)(q-1)，n&#x3D;p³q² 时 phi&#x3D;p²(p-1)q(q-1)。</li></ul><h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> Crypto.Util.number <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">import</span> gmpy2</span><br><span class="line">key = <span class="string">b&#x27;crypto&#x27;</span>   <span class="comment"># md5 5ae9b7f211e23aac3df5f2b8f3b8eada cmd5 查</span></span><br><span class="line">p = P ^ bytes_to_long(key)</span><br><span class="line">q = gmpy2.<span class="title function_ invoke__">iroot</span>(n // p**<span class="number">3</span>, <span class="number">2</span>)[<span class="number">0</span>]</span><br><span class="line">phi = p*p*(p-<span class="number">1</span>)*q*(q-<span class="number">1</span>)</span><br><span class="line">d = inverse(<span class="number">65537</span>, phi)</span><br><span class="line">m = <span class="built_in">pow</span>(c, d, n)</span><br><span class="line"><span class="built_in">print</span>(long_to_bytes(m))</span><br></pre></td></tr></table></figure><h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><p><code>flag&#123;W3lc0me_t0_4h3_w0rl4_0f_Cryptoooo!&#125;</code></p><h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>非标准 RSA 先看 n 的构成再写 phi。p 被异或就找 key，key 短就 MD5 在线查。异或泄露看比特长度差：key 比 p 短多少，高位就泄露多少。</p>]]>
     </content>
-    <id>https://chunjiangjin.us.ci/posts/first-rsa/</id>
-    <link href="https://chunjiangjin.us.ci/posts/first-rsa/"/>
+    <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/first-rsa/</id>
+    <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/first-rsa/"/>
     <published>2026-12-29T16:00:00.000Z</published>
     <summary>青岑CTF 密码题，n=p³q² 特殊分解加 MD5 密钥解密。</summary>
     <title>初识 RSA：n=p³q² 分解与 MD5 密钥</title>
@@ -68,15 +68,15 @@
     <author>
       <name>春将近</name>
     </author>
-    <category term="Reverse" scheme="https://chunjiangjin.us.ci/categories/Reverse/"/>
-    <category term="CTF" scheme="https://chunjiangjin.us.ci/tags/CTF/"/>
-    <category term="逆向" scheme="https://chunjiangjin.us.ci/tags/%E9%80%86%E5%90%91/"/>
-    <category term="IDA" scheme="https://chunjiangjin.us.ci/tags/IDA/"/>
+    <category term="Reverse 逆向" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/categories/Reverse/"/>
+    <category term="CTF" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/CTF/"/>
+    <category term="逆向" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/%E9%80%86%E5%90%91/"/>
+    <category term="IDA" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/IDA/"/>
     <content>
       <![CDATA[<p>咦？存在于这个程序中的 FLAG 貌似被人打碎了。你能找到 FLAG 的碎片并拼凑出完整的 FLAG 吗？</p><h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>PE32+ x86-64，符号没剥离。strings 先扫一遍，提示全在里面：函数名奇怪、奇怪字符串、格式 <code>flag&#123;part1part2part3part4&#125;</code>。</p><h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>四个碎片四个藏法：</p><ul><li>part1：<code>Puzzle_Challenge()</code> 里字符串拼接，<code>&quot;Do_&quot; + &quot;Y0u_&quot;</code> &#x3D; <code>Do_Y0u_</code></li><li>part2：函数名 <code>Like_7his_Jig</code>，函数体只是提示</li><li>part3：<code>Its_about_part3()</code> 里 <code>.data</code> 段头 8 字节 XOR 0xAD，<code>DE ED DA F2 DD D8 D7 D7</code> 解出 <code>s@w_puzz</code></li><li>part4：.rdata 开头的奇怪字符串 <code>1e_Gam3</code></li></ul><p>原理：符号未剥离的 PE，函数名、字符串、.data&#x2F;.rdata 段内容都明文躺在文件里，strings 就能扫到大部分。part3 用单字节 XOR 0xAD 只是防 strings 直接看到，密钥在函数逻辑里明写。逆向签到题本质是信息收集：先 strings + 函数列表，再逐个函数看拼接&#x2F;异或逻辑。</p><h2 id="坑"><a href="#坑" class="headerlink" title="坑"></a>坑</h2><p>Shift+F12 字符串窗口默认最小长度 5，<code>Y0u_</code> 只有 4 字符会被过滤掉，改成 3 才看得到。Shift+E 导出数据时要先双击跳到数据地址选中再导，选错会导出指令字节。</p><h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">data = [<span class="number">0xDE</span>, <span class="number">0xED</span>, <span class="number">0xDA</span>, <span class="number">0xF2</span>, <span class="number">0xDD</span>, <span class="number">0xD8</span>, <span class="number">0xD7</span>, <span class="number">0xD7</span>]</span><br><span class="line"><span class="built_in">print</span>(<span class="built_in">bytes</span>(b ^ <span class="number">0xAD</span> <span class="keyword">for</span> b <span class="keyword">in</span> data))  <span class="comment"># b&#x27;s@w_puzz&#x27;</span></span><br></pre></td></tr></table></figure><h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">flag&#123;Do_Y0u_Like_7his_Jigs@w_puzz1e_Gam3&#125;</span><br></pre></td></tr></table></figure><h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><ul><li>学到了什么：逆向签到题先 strings 看提示，函数名、变量、数据段、字符串都是藏 flag 的地方；IDA 三件套 Shift+F12 &#x2F; X &#x2F; Shift+E</li><li>下次遇到同类题，先看：strings 输出和函数列表</li></ul>]]>
     </content>
-    <id>https://chunjiangjin.us.ci/posts/puzzle-reverse/</id>
-    <link href="https://chunjiangjin.us.ci/posts/puzzle-reverse/"/>
+    <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/puzzle-reverse/</id>
+    <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/puzzle-reverse/"/>
     <published>2026-12-28T16:00:00.000Z</published>
     <summary>青岑CTF 逆向题 writeup：strings 扫函数名与字符串，.data 段 XOR 0xAD 解 part3，拼完整 flag。</summary>
     <title>PUZZLE：青岑CTF 逆向 flag 碎片拼接</title>
@@ -86,14 +86,14 @@
     <author>
       <name>春将近</name>
     </author>
-    <category term="Web" scheme="https://chunjiangjin.us.ci/categories/Web/"/>
-    <category term="CTF" scheme="https://chunjiangjin.us.ci/tags/CTF/"/>
-    <category term="Web" scheme="https://chunjiangjin.us.ci/tags/Web/"/>
+    <category term="Web 安全" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/categories/Web/"/>
+    <category term="CTF" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/CTF/"/>
+    <category term="Web" scheme="https://chun-jiang-jin.github.io/chunjiangjin-preview/tags/Web/"/>
     <content>
       <![CDATA[<h1 id="搞点哦润吉吃吃🍊"><a href="#搞点哦润吉吃吃🍊" class="headerlink" title="搞点哦润吉吃吃🍊"></a>搞点哦润吉吃吃🍊</h1><blockquote><p>Web ｜ 青岑CTF ｜ 2026-12-29 ｜ 初级</p></blockquote><p>Doro 把橘子锁进保险冰箱，登录后 3 秒内算出 token 就能开。</p><h2 id="入口"><a href="#入口" class="headerlink" title="入口"></a>入口</h2><p>登录页看源码，表单下面一行注释直接把账号密码写出来了：</p><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 唔...这个密码有点难记，但是我已经记好了 Doro/Doro_nJlPVs_@123 --&gt;</span></span><br></pre></td></tr></table></figure><h2 id="逻辑"><a href="#逻辑" class="headerlink" title="逻辑"></a>逻辑</h2><p>登录后点「开始验证」，POST <code>/start_challenge</code> 返回：</p><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;expression&quot;</span><span class="punctuation">:</span> <span class="string">&quot;token = (1798550203 * 75158) ^ 0xf8bb99&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;multiplier&quot;</span><span class="punctuation">:</span> <span class="number">75158</span><span class="punctuation">,</span> <span class="attr">&quot;xor_value&quot;</span><span class="punctuation">:</span> <span class="string">&quot;0xf8bb99&quot;</span><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure><p>3 秒内把算出的 token POST 到 <code>/verify_token</code>。参数全给了，剩下就是速度，脚本解决。</p><p>顺带一提，参数也存在 Flask session 里。session cookie 只签名不加密，点开头是 zlib 压缩，base64 解码再解压就能看：</p><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> base64, zlib</span><br><span class="line">p = session.<span class="title function_ invoke__">split</span>(<span class="string">&#x27;.&#x27;</span>)[<span class="number">1</span>]</span><br><span class="line">p += <span class="string">&#x27;=&#x27;</span> * (-<span class="built_in">len</span>(p) % <span class="number">4</span>)</span><br><span class="line"><span class="built_in">print</span>(zlib.<span class="title function_ invoke__">decompress</span>(base64.<span class="title function_ invoke__">urlsafe_b64decode</span>(p)))</span><br><span class="line"><span class="comment"># &#123;&quot;challenge_multiplier&quot;:34694,&quot;challenge_start_time&quot;:1798544795,&quot;challenge_xor&quot;:7078236,...&#125;</span></span><br></pre></td></tr></table></figure><p>原理：Flask session 是签名 cookie：服务端用密钥签名防篡改，但内容 base64+zlib 明文可读，保密性为零。时限验证的本质是服务端比对 token 与当前时间算出的值，网络延迟会让客户端算的时间过期，offset 循环是把延迟当未知量枚举。UA 检查只是拦默认脚本特征，不是真防护。</p><h2 id="坑"><a href="#坑" class="headerlink" title="坑"></a>坑</h2><p><strong>UA 检查。</strong> requests 默认 UA 被拦，返回 <code>&#123;&quot;error&quot;: &quot;这是什么浏览器?!!!&quot;&#125;</code>。加浏览器 UA 就好。</p><p><strong>时间偏移。</strong> 服务器验证用的是提交那一刻的时间，不是开始时间。我的网络延迟 2 秒左右，按表达式原样算永远失败，token 要用 <code>(start_time + 2)</code> 算。偏移不固定，循环试 1&#x2F;2&#x2F;3，多跑几轮总有一轮对上。</p><h2 id="exp"><a href="#exp" class="headerlink" title="exp"></a>exp</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> re</span><br><span class="line"><span class="keyword">import</span> requests</span><br><span class="line"></span><br><span class="line">s = requests.<span class="title function_ invoke__">Session</span>()</span><br><span class="line">s.<span class="property">header</span>s[<span class="string">&#x27;User-Agent&#x27;</span>] = <span class="string">&#x27;Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0&#x27;</span></span><br><span class="line">base = <span class="string">&#x27;http://docker.qingcen.net:37844/&#x27;</span></span><br><span class="line"></span><br><span class="line">s.<span class="title function_ invoke__">post</span>(base + <span class="string">&#x27;/login&#x27;</span>, data=&#123;<span class="string">&#x27;username&#x27;</span>: <span class="string">&#x27;Doro&#x27;</span>, <span class="string">&#x27;password&#x27;</span>: <span class="string">&#x27;Doro_nJlPVs_@123&#x27;</span>&#125;)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> offset <span class="keyword">in</span> [<span class="number">2</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]:</span><br><span class="line">    data = s.<span class="title function_ invoke__">post</span>(base + <span class="string">&#x27;/start_challenge&#x27;</span>).<span class="title function_ invoke__">json</span>()</span><br><span class="line">    t = <span class="built_in">int</span>(re.<span class="title function_ invoke__">search</span>(<span class="string">r&#x27;\d+&#x27;</span>, data[<span class="string">&#x27;expression&#x27;</span>]).<span class="title function_ invoke__">group</span>())</span><br><span class="line">    token = ((t + offset) * data[<span class="string">&#x27;multiplier&#x27;</span>]) ^ <span class="built_in">int</span>(data[<span class="string">&#x27;xor_value&#x27;</span>], <span class="number">16</span>)</span><br><span class="line">    r = s.<span class="title function_ invoke__">post</span>(base + <span class="string">&#x27;/verify_token&#x27;</span>, json=&#123;<span class="string">&#x27;token&#x27;</span>: token&#125;)</span><br><span class="line">    <span class="built_in">print</span>(offset, r.<span class="property">text</span>)</span><br><span class="line">    <span class="keyword">if</span> <span class="string">&#x27;flag&#x27;</span> <span class="keyword">in</span> r.<span class="property">text</span>:</span><br><span class="line">        <span class="keyword">break</span></span><br></pre></td></tr></table></figure><h2 id="flag"><a href="#flag" class="headerlink" title="flag"></a>flag</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">flag&#123;6b690a56-71b2-4f2a-b957-3d0bf412bfd3&#125;</span><br></pre></td></tr></table></figure><h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>签到题，考点就三个：源码注释泄露、session 不加密、时限脚本。</p>]]>
     </content>
-    <id>https://chunjiangjin.us.ci/posts/qingcen-web-orange/</id>
-    <link href="https://chunjiangjin.us.ci/posts/qingcen-web-orange/"/>
+    <id>https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/qingcen-web-orange/</id>
+    <link href="https://chun-jiang-jin.github.io/chunjiangjin-preview/posts/qingcen-web-orange/"/>
     <published>2026-12-28T16:00:00.000Z</published>
     <summary>青岑CTF Web 题 writeup：登录后 3 秒内计算 token 开冰箱，含入口、逻辑、坑与完整 exp。</summary>
     <title>搞点哦润吉吃吃：青岑CTF Web 登录后 3 秒算 token</title>

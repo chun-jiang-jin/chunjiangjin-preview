@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>访客统计 v96 · 春将近的小窝后台</title>
+<script>/* v96 统计台跟后台昼夜走:只读 cj-admin-theme,不读主站 theme */
+(function(){var th='light';try{if(localStorage.getItem('cj-admin-theme')==='dark')th='dark';}catch(e){}
+document.documentElement.dataset.adminTheme=th;})();</script>
+<link rel="icon" href="/chunjiangjin-preview/assets/images/avatar.webp">
+<style>
+:root{--ink:#26313d;--muted:#4c5a68;--blue:#2f7fd0;--card:#fffdf7}
+*{box-sizing:border-box}body{margin:0;background:#f7f4ec;color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:20px 14px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:6px 0 4px}.sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--card);border-radius:14px;padding:16px;border:1px solid rgba(38,49,61,.16);margin-bottom:12px}
+.num{font-size:30px;font-weight:700;color:var(--blue)}.lab{color:var(--muted);font-size:13px;margin-top:2px}
+h2{font-size:16px;margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.bar i{display:block;width:100%;max-width:34px;background:var(--blue);border-radius:6px 6px 0 0;min-height:2px}
+.bar span{font-size:10px;color:var(--muted);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(47,127,208,.1);font-size:14px}
+.row b{color:var(--blue)}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(47,127,208,.1);vertical-align:top}
+th{color:var(--muted);font-weight:600}.ip{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.mut{color:var(--muted)}a{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none}
+.delrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.delrow input{flex:1;min-width:180px;min-height:44px;padding:0 14px;border:1px solid rgba(47,127,208,.35);border-radius:999px;font-size:15px}
+.btn.danger{background:#c0392b;border:none;cursor:pointer;font-size:15px}
+.btn.plain{background:#fff;color:#c0392b;border:1px solid #c0392b;cursor:pointer;font-size:15px}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}
+table thead{display:none}table tr{display:block;padding:10px 0;border-bottom:1px solid rgba(47,127,208,.14)}
+table td{display:block;border:none;padding:2px 6px}}
+/* v54 统计页阴影统一方向:外投影只向下,高光只在顶边,与前台/后台一致 */
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 8px rgba(31,64,104,.15),0 12px 30px rgba(31,64,104,.19)}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(47,127,208,.38);transition:box-shadow .25s ease,transform .25s ease}
+.btn:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 26px rgba(47,127,208,.44);transform:translateY(-2px)}
+.btn:active{box-shadow:inset 0 2px 7px rgba(31,64,104,.22);transform:translateY(1px) scale(.97)}
+.btn.plain{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 10px rgba(31,64,104,.18)}
+.delrow input{box-shadow:inset 0 2px 7px rgba(31,64,104,.18)}
+.bar i{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(47,127,208,.30)}
+
+/* v57 统计页同步主站:卡片玻璃 .62 同文章卡族,圆角24,阴影只向下 */
+:root{--card:rgba(255,255,255,.62)}
+body{background:#cfe2f2}
+body::before{content:"";position:fixed;inset:0;z-index:0;background-image:var(--bg-img);background-size:cover;background-position:center;opacity:.5;filter:saturate(.82) brightness(1.08)}
+@media(max-width:720px){body::before{opacity:.42;background-position:center 30%}}
+.card{border-radius:24px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.btn.plain{background:rgba(255,255,255,.62)}
+.delrow input{background:rgba(255,255,255,.82)}
+@media(max-width:720px){.card{background:rgba(255,255,255,.70)}}
+.chartwrap{position:relative;height:220px}.chartwrap.sm{height:180px}
+.seg{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle;flex-wrap:wrap}
+.seg button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(47,127,208,.35);background:rgba(255,255,255,.62);color:var(--ink);cursor:pointer;font-size:13px}
+.seg button.on{background:var(--blue);color:#fff}
+@media(max-width:720px){.chartwrap{height:190px}}
+/* v96 后台夜晚:同主站深蓝玻璃,背景压暗 */
+html[data-admin-theme="dark"]{color-scheme:dark;--ink:#e8eff8;--muted:#bcd7f2;--card:rgba(22,32,48,.76)}
+html[data-admin-theme="dark"] body{background:#0f1724}
+html[data-admin-theme="dark"] body::before{opacity:.34;filter:saturate(.78) brightness(.8)}
+html[data-admin-theme="dark"] .card{border-color:rgba(188,215,242,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 8px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.38)}
+html[data-admin-theme="dark"] .btn.plain{background:rgba(30,44,66,.8);color:#ff9d94;border-color:rgba(255,157,148,.55)}
+html[data-admin-theme="dark"] .delrow input{background:rgba(30,44,66,.88);color:var(--ink);border-color:rgba(124,196,255,.35)}
+html[data-admin-theme="dark"] .seg button{background:rgba(30,44,66,.8);color:var(--ink);border-color:rgba(124,196,255,.35)}
+html[data-admin-theme="dark"] .seg button.on{background:var(--blue);color:#fff}
+body,.card{transition:background-color .45s ease,color .45s ease}
+@media(prefers-reduced-motion:reduce){body,.card{transition:none}}
+</style>
+<script>/* v84 背景同主站图池:读 bg-last,无则默认图,PC/移动分图 */
+(function(){var m=matchMedia('(max-width:768px)').matches,last=null;
+try{last=localStorage.getItem('bg-last')}catch(e){}
+var img=last||(m?'bg-home-mobile.webp':'bg-home-desktop.webp');
+document.documentElement.style.setProperty('--bg-img','url(/assets/images/'+img+')');})();
+</script>
+</head>
+<body>
+<main>
+<nav id="stats-nav" aria-label="后台导航" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<a class="btn plain" href="/chunjiangjin-preview/admin/">返回后台</a>
+<a class="btn plain" href="/chunjiangjin-preview/privacy/">隐私说明</a>
+<button type="button" class="btn plain" onclick="location.reload()">刷新数据</button>
+</nav>
+<h1>访客统计</h1>
+<div class="sub" id="sub">加载中…</div>
+<div id="app"></div>
+</main>
+<script>
+(function(){
+  try{localStorage.setItem('cj-no-track','1');}catch(e){}
+  /* v66 集成后台 embed 模式:面板已有标题栏与返回,隐藏本页导航避免重复 */
+  if(new URLSearchParams(location.search).get('embed')==='1'){
+    var n=document.getElementById('stats-nav');if(n)n.style.display='none';
+    document.body.style.background='transparent';
+  }
+  var app=document.getElementById('app'),sub=document.getElementById('sub');
+  var token='';
+  try{var u=JSON.parse(localStorage.getItem('decap-cms-user')||'{}');token=u.token||'';}catch(e){}
+  if(!token){
+    sub.textContent='还没登录后台,统计明细只对站长开放。';
+    app.innerHTML='<div class="card"><p>先用 GitHub 登录博客后台,再回到这一页就能看访客 IP 等明细。</p>'
+      +'<a class="btn" href="/chunjiangjin-preview/admin/">去登录后台</a></div>';
+    return;
+  }
+  var base='https://chunjiangjin.us.ci';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmtDur(sec){sec=+sec||0;if(!sec)return '—';if(sec<60)return sec+'秒';return Math.floor(sec/60)+'分'+(sec%60?sec%60+'秒':'');}
+  function rows(list){list=list||[];return list.map(function(x){
+    return '<div class="row"><span>'+esc(x.name)+'</span><b>'+x.count+'</b></div>';}).join('')||'<div class="mut">暂无</div>';}
+  fetch(base+'/api/stats',{headers:{Authorization:'Bearer '+token}})
+    .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.status);return d;});})
+    .then(function(d){
+      sub.textContent='统计自 '+d.since+' 起 · 明细保留 90 天 · 匿名日汇总保留约13个月 · 仅站长可见 · 本页已自动排除你自己的访问';
+      var max=Math.max.apply(null,d.trend.map(function(t){return t.pv;}).concat([1]));
+      var html='<div class="grid">'
+        +[['本站访客数 UV',d.uv],['本站总浏览量 PV',d.pv],['今日访客',d.todayUv],['今日浏览',d.todayPv],['昨日访客',d.trend.length>1?d.trend[d.trend.length-2].uv:0],['昨日浏览',d.trend.length>1?d.trend[d.trend.length-2].pv:0],['人均浏览',d.uv?(d.pv/d.uv).toFixed(1):'0'],['近14天访客',d.trend.reduce(function(a,t){return a+t.uv;},0)]]
+          .map(function(x){return '<div class="card"><div class="num">'+x[1]+'</div><div class="lab">'+x[0]+'</div></div>';}).join('')
+        +'</div>'
+        +'<div class="grid">'
+        +[['会话数',d.sessions||0],['跳出率',(d.bounceRate||0)+'%'],['平均停留',fmtDur(d.avgDur)],['停留中位数',fmtDur(d.medDur)],['回访访客',d.returning||0],['回访率',(d.returnRate||0)+'%'],['热门时段',d.peakHour==null?'—':d.peakHour+':00'],['每会话页数',d.avgPages||0]]
+          .map(function(x){return '<div class="card"><div class="num">'+x[1]+'</div><div class="lab">'+x[0]+'</div></div>';}).join('')
+        +'</div><p class="mut" style="margin:0 2px 12px">停留时长样本 '+(d.durSamples||0)+' 条 · 90 分位停留 '+fmtDur(d.p90Dur)+' · 跳出=只看一页就走的会话占比</p>'
+        +'<div class="card"><h2>访问趋势<span class="seg"><button type="button" data-days="7">近7天</button><button type="button" data-days="14" class="on">近14天</button><button type="button" data-days="30">近30天</button><button type="button" data-days="90">近90天</button><button type="button" data-days="week">近一年·周</button><button type="button" data-days="month">近一年·月</button></span></h2><div class="chartwrap"><canvas id="trend-chart" aria-label="访问趋势图"></canvas></div><div class="bars" id="trend-fallback" hidden>'
+        +d.trend.map(function(t){return '<div class="bar" title="'+t.day+' PV '+t.pv+' UV '+t.uv+'"><i style="height:'
+          +Math.round(t.pv/max*92)+'px"></i><span>'+t.day+'</span></div>';}).join('')
+        +'</div></div>'
+        +'<div class="cols"><div class="card"><h2>周期对比(与上一等长周期)</h2>'
+        +(function(){var c=d.compare||{};function ch(a,b){if(!b)return a?'新增':'—';var v=Math.round((a-b)/b*100);return (v>=0?'↑':'↓')+Math.abs(v)+'%';}
+          function r(lab,a,b){return '<div class="row"><span>'+lab+' UV '+a.uv+' / PV '+a.pv+'</span><b>UV '+ch(a.uv,b.uv)+' · PV '+ch(a.pv,b.pv)+'</b></div>';}
+          return c.d7?r('近7天',c.d7,c.d7prev)+r('近30天',c.d30,c.d30prev):'<div class="mut">暂无</div>';})()
+        +'<h2 style="margin-top:14px">实时(近30分钟)</h2><div class="row"><span>访客 / 浏览</span><b>'+((d.realtime||{}).uv30||0)+' / '+((d.realtime||{}).pv30||0)+'</b></div>'
+        +rows((d.realtime||{}).pages)+'</div>'
+        +'<div class="card"><h2>流量渠道</h2>'+rows(d.channels)+'<h2 style="margin-top:14px">推广链接 UTM</h2>'
+        +(d.utms&&d.utms.length?rows(d.utms):'<div class="mut">暂无,分享链接加 ?utm_source=来源 即可追踪</div>')+'</div></div>'
+        +'<div class="cols"><div class="card"><h2>热门页面</h2>'+rows(d.topPages)+'</div>'
+        +'<div class="card"><h2>来源</h2>'+rows(d.topRefs)+'</div>'
+        +'<div class="card"><h2>设备占比</h2><div class="chartwrap sm"><canvas id="device-chart" aria-label="设备占比图"></canvas></div>'+rows(d.devices)+'<h2 style="margin-top:14px">浏览器</h2>'+rows(d.browsers)+'</div>'
+        +'<div class="card"><h2>城市</h2>'+rows(d.regions)+'</div></div>'
+        +'<div class="card"><h2>时段分布(北京时间)</h2><div class="chartwrap sm"><canvas id="hour-chart" aria-label="时段分布图"></canvas></div><div class="bars" id="hour-fallback" hidden>'
+        +(d.hours||[]).map(function(h){return '<div class="bar" title="'+h.hour+':00 '+h.count+'"><i style="height:'+Math.round(h.count/Math.max.apply(null,(d.hours||[]).map(function(x){return x.count;}).concat([1]))*92)+'px"></i><span>'+(h.hour%3===0?h.hour:'')+'</span></div>';}).join('')
+        +'</div><h2 style="margin-top:14px">星期分布</h2>'+rows(d.weekdays)+'</div>'
+        +'<div class="cols"><div class="card"><h2>操作系统</h2>'+rows(d.osList)+'<h2 style="margin-top:14px">系统版本</h2>'+rows(d.osVersions)+'<h2 style="margin-top:14px">CPU 架构</h2>'+rows(d.archList)+'<h2 style="margin-top:14px">浏览器版本</h2>'+rows(d.browserVersions)+'<h2 style="margin-top:14px">常见配置(系统·浏览器·屏幕)</h2>'+rows(d.configs)+'<h2 style="margin-top:14px">屏幕尺寸</h2>'+rows(d.screens)+'<h2 style="margin-top:14px">语言</h2>'+rows(d.langs)+'</div>'
+        +'<div class="card"><h2>国家 / 省份</h2>'+rows(d.countries)+rows(d.regionList)+'</div>'
+        +'<div class="card"><h2>入口页面(会话第一页)</h2>'+rows(d.entryPages)+'<h2 style="margin-top:14px">出口页面(会话最后一页)</h2>'+rows(d.exitPages)+'</div>'
+        +'<div class="card"><h2>页面平均停留</h2>'+((d.dwellPages||[]).map(function(x){return '<div class="row"><span>'+esc(x.name)+' <span class="mut">('+x.samples+'样本)</span></span><b>'+fmtDur(x.count)+'</b></div>';}).join('')||'<div class="mut">暂无,新上报积累中</div>')+'</div></div>'
+        +'<div class="card"><h2>最近访客(最多 100 条)</h2><table><thead><tr>'
+        +'<th>时间</th><th>IP</th><th>地区</th><th>设备</th><th>停留</th><th>页面</th><th>来源</th></tr></thead><tbody>'
+        +d.recent.map(function(e){
+          var t=new Date(e.ts).toLocaleString('zh-CN',{hour12:false});
+          var area=[e.country,e.region,e.city].filter(Boolean).join(' ');
+          return '<tr><td class="mut">'+esc(t)+'</td><td class="ip">'+esc(e.ip)+'</td><td>'+esc(area||'未知')
+            +'</td><td>'+esc(e.device)+' · '+esc(e.browser)+' · '+esc(e.os)+'</td><td>'+fmtDur(e.dur)+'</td><td>'+esc(e.path)
+            +'</td><td class="mut">'+esc(e.refHost)+'</td></tr>';}).join('')
+        +'</tbody></table>'+(d.recent.length?'':'<p class="mut">还没有访客记录,等有人访问后刷新本页。</p>')+'</div>'
+        +'<div class="card"><h2>删除记录</h2>'
+        +'<p class="mut">有人要求删除自己的数据时,在这里按 IP 删除其全部记录;清空全部会删掉所有统计,不可恢复。</p>'
+        +'<div class="delrow"><input id="del-ip" inputmode="text" placeholder="要删除的 IP,如 1.2.3.4" aria-label="要删除的 IP">'
+        +'<button type="button" class="btn plain" id="del-by-ip">删除该 IP 记录</button>'
+        +'<button type="button" class="btn danger" id="del-all">清空全部记录</button></div>'
+        +'<p class="mut" id="del-msg" role="status"></p></div>';
+      app.innerHTML=html;
+      (function(){
+        function draw(){
+          if(!window.Chart){['trend-fallback','hour-fallback'].forEach(function(id){var f=document.getElementById(id);if(f)f.hidden=false;});return;}
+          Chart.defaults.font.family='inherit';Chart.defaults.color=document.documentElement.dataset.adminTheme==='dark'?'#bcd7f2':'#435468';
+          var trendChart=null;
+          function renderTrend(days){
+            var src=days==='week'?(d.trendWeek||[]):days==='month'?(d.trendMonth||[]):days===90?(d.trend90||d.trend):d.trend;var t=(days==='week'||days==='month'||days===90)?src:src.slice(-days),el=document.getElementById('trend-chart');if(!el)return;
+            if(trendChart)trendChart.destroy();
+            trendChart=new Chart(el,{type:'line',data:{labels:t.map(function(x){return x.day;}),datasets:[
+              {label:'浏览 PV',data:t.map(function(x){return x.pv;}),borderColor:'#2f7fd0',backgroundColor:'rgba(47,127,208,.16)',fill:true,tension:.35,pointRadius:3},
+              {label:'访客 UV',data:t.map(function(x){return x.uv;}),borderColor:'#e8912d',backgroundColor:'rgba(232,145,45,.12)',fill:true,tension:.35,pointRadius:3},
+              {label:'新访客',data:t.map(function(x){return x.newUv||0;}),borderColor:'#3aa655',tension:.35,pointRadius:2},
+              {label:'回访客',data:t.map(function(x){return x.retUv||0;}),borderColor:'#1f9d8f',tension:.35,pointRadius:2}]},
+              options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+              plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+          }
+          renderTrend(14);
+          document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){
+            document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});
+            b.classList.add('on');renderTrend(isNaN(+b.dataset.days)?b.dataset.days:+b.dataset.days);});});
+          var hc=document.getElementById('hour-chart');
+          if(hc&&(d.hours||[]).length)new Chart(hc,{type:'bar',data:{labels:d.hours.map(function(h){return h.hour+':00';}),
+            datasets:[{label:'浏览',data:d.hours.map(function(h){return h.count;}),backgroundColor:'rgba(47,127,208,.75)',borderRadius:4}]},
+            options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxTicksLimit:12}}}}});
+          var dev=document.getElementById('device-chart');
+          if(dev&&d.devices.length)new Chart(dev,{type:'doughnut',data:{labels:d.devices.map(function(x){return x.name;}),
+            datasets:[{data:d.devices.map(function(x){return x.count;}),
+            backgroundColor:['#2f7fd0','#e8912d','#3aa655','#1f9d8f','#e05252','#64748b']}]},
+            options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+        }
+        var sc=document.createElement('script');
+        sc.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+        sc.onload=draw;sc.onerror=draw;document.head.appendChild(sc);
+      })();
+      function doDelete(payload,label){
+        var msg=document.getElementById('del-msg');msg.textContent='删除中…';
+        fetch(base+'/api/stats',{method:'DELETE',
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:JSON.stringify(payload)})
+          .then(function(r){return r.json().then(function(x){if(!r.ok)throw new Error(x.error||r.status);return x;});})
+          .then(function(x){msg.textContent=label+'完成,共删除 '+x.deleted+' 条,刷新页面看最新数据。';})
+          .catch(function(err){msg.textContent='删除失败:'+err.message;});
+      }
+      document.getElementById('del-by-ip').addEventListener('click',function(){
+        var ip=document.getElementById('del-ip').value.trim();
+        if(!ip){document.getElementById('del-msg').textContent='先填要删除的 IP。';return;}
+        if(!confirm('确定删除 IP '+ip+' 的全部访问记录?不可恢复。'))return;
+        doDelete({ip:ip},'删除该 IP 记录');
+      });
+      document.getElementById('del-all').addEventListener('click',function(){
+        if(!confirm('确定清空全部访客统计记录?不可恢复。'))return;
+        if(!confirm('再确认一次:全部记录都会删掉,真的清空?'))return;
+        doDelete({all:true},'清空全部记录');
+      });
+    })
+    .catch(function(err){
+      sub.textContent='加载失败:'+err.message;
+      app.innerHTML='<div class="card"><p>若提示登录态无效,回后台重新登录后再来。</p>'
+        +'<a class="btn" href="/chunjiangjin-preview/admin/">回博客后台</a></div>';
+    });
+})();
+</script>
+<style>/* v100 白天正常白去白雾 */
+html[data-admin-theme="light"] .card,html[data-admin-theme="light"] .kpi{
+ background:#ffffff !important;background-color:#ffffff !important;
+ backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+</style>
+<style>/* v103 统计台对比度:主蓝加深达AA,昼夜底字成对,PC+移动 */
+:root{--blue:#1c6cb8}
+html[data-admin-theme="dark"] .card,html[data-admin-theme="dark"] .kpi{
+ background:#122034!important;background-color:#122034!important;color:#e8eff8!important}
+</style>
+<style>/* v104 统计台昼夜令牌一处定版:与主站/后台同值,正向 light/dark,PC+移动 */
+html[data-admin-theme="light"]{color-scheme:light;
+ --cj-stats-surface:#ffffff;--cj-stats-ink:#16283c;--cj-stats-accent:#1c6cb8}
+html[data-admin-theme="dark"]{color-scheme:dark;
+ --cj-stats-surface:#122034;--cj-stats-ink:#e8eff8;--cj-stats-accent:#1c6cb8}
+:root{--blue:var(--cj-stats-accent)}
+.card,.kpi{background:var(--cj-stats-surface)!important;
+ background-color:var(--cj-stats-surface)!important;color:var(--cj-stats-ink)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+</body>
+</html>

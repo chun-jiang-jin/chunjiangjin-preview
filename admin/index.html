@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>/* v99 后台昼夜独立:只读 cj-admin-theme,绝不读主站 theme,两边不联动;首屏前定版防闪 */
+(function(){var t='light';try{if(localStorage.getItem('cj-admin-theme')==='dark')t='dark';}catch(e){}
+document.documentElement.dataset.adminTheme=t;})();</script>
+<meta name="robots" content="noindex,nofollow">
+<title>春将近的小窝后台</title>
+<!-- v108 阶段4后台官方扩展收口:预览/编辑组件/事件走 Decap 官方 register* 扩展点(registerPreviewStyle/Template、registerEditorComponent、registerEventListener preSave/postSave),补 life 预览;硬改 DOM 收缩:删死代码、永久轮询改观察器/事件、保存反馈不再嗅探按钮文字与通知 DOM。Decap 无官方主题 API,下方 [class*=] 皮肤层仍锁定 decap-cms 3.20.0 DOM,升级须回归。PC+移动 -->
+<meta name="cj-admin-version" content="v109">
+<link rel="stylesheet" href="/chunjiangjin-preview/vendor/open-props.min.css?v=20270102-hexo109">
+<script defer src="/chunjiangjin-preview/vendor/motion.js?v=20270102-hexo109"></script>
+<script defer src="/chunjiangjin-preview/vendor/lucide.min.js?v=20270102-hexo109"></script>
+<!-- v99 admin day/night circular view-transition reveal (GitHub MIT pattern audited), independent toggle (cj-admin-theme, not linked to main site theme), PC+mobile; v99 admin IA refactor (unslop logic): grouped nav 工作台/内容/互动, stats only in dashboard right after KPI, one create entry, toolbar under list title; v99 stats embed + v89 sliding indicator kept -->
+<link rel="icon" href="/chunjiangjin-preview/assets/images/avatar.webp">
+<style>
+/* v84 后台样式跟博客一样(小陈拍板):玻璃+胶囊+背景图同主站,
+   台账逻辑保留(左栏导航/行式列表/仪表盘组件),只换皮肤不换骨架。
+   令牌对齐主站 custom.css:背景 opacity.58 saturate.88,卡片玻璃.52-.62 blur18,
+   按钮胶囊999,卡片圆角24/内层18,阴影只向下 sh-1/sh-2,主蓝 #2f7fd0。 */
+:root{--ink:#1f2a37;--muted:#435468;--line:rgba(31,64,104,.14);--paper:transparent;
+--panel:rgba(255,255,255,.62);--panel-soft:rgba(255,255,255,.52);--accent:#2f7fd0;--accent-ink:#fff;
+--warn:#8a5a12;--warn-bg:rgba(246,234,210,.85);
+--sh-1:inset 0 1px 0 rgba(255,255,255,.65),0 3px 8px rgba(31,64,104,.15),0 12px 30px rgba(31,64,104,.19);
+--sh-2:inset 0 1px 0 rgba(255,255,255,.75),0 5px 12px rgba(31,64,104,.19),0 18px 42px rgba(31,64,104,.25);
+--sh-btn:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(47,127,208,.38)}
+*{box-sizing:border-box}
+html{color-scheme:light;forced-color-adjust:none}
+html[data-admin-theme="dark"]{color-scheme:dark}
+body{margin:0;background:#cfe2f2;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px}
+/* 背景图同主站 #web_bg:固定全屏,同图池同 key,弱化退后 */
+#admin-bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;filter:saturate(.82) brightness(1.08);transition:opacity .6s ease}
+#admin-bg.ready{opacity:.5}
+#nc-root{position:relative;z-index:1}
+#nc-root,#nc-root>div,#nc-root>div>div{background:transparent!important;color:var(--ink)!important}
+/* v86 登录黑底根治:Decap 登录页祖先容器自带深色底,逐层清透明透出轮换背景 */
+#nc-root div:has(section[class*="AuthenticationPage"]),
+#nc-root [class*="AppContainer"],#nc-root [class*="AuthenticationContainer"]{background:transparent!important}
+/* 左栏:玻璃胶囊导航,同主站 #nav 材质 */
+#nc-root header{position:fixed;left:12px;top:12px;bottom:12px;width:208px;z-index:200;margin:0!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);color:var(--ink)!important;border:none!important;border-radius:24px!important;box-shadow:var(--sh-1);padding:18px 14px;overflow-y:auto}
+#nc-root header a,#nc-root header button{color:var(--ink)!important}
+#cj-shell{display:flex;flex-direction:column;gap:2px}
+#cj-shell .brand{font-weight:700;font-size:16px;color:var(--ink);margin:2px 8px 16px;line-height:1.4}
+#cj-shell .brand small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+#cj-shell a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;transition:background .2s ease,transform .2s ease}
+#cj-shell a:hover{background:rgba(255,255,255,.65)}
+#cj-shell a.active{background:var(--accent);color:#fff!important;box-shadow:var(--sh-btn)}
+#cj-shell a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#cj-shell .group{margin:14px 16px 4px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
+#cj-shell .spacer{height:18px}
+#nc-root [class*="AppHeaderQuickNewButton"]{display:none!important}/* v99 唯一新建入口:仪表盘快捷发文/列表页,左栏不重复 */
+@media(max-width:768px){#cj-shell .group{display:none}}
+#cj-shell .site{background:rgba(255,255,255,.55);justify-content:center;box-shadow:var(--sh-1)}
+#nc-root header nav a[href="#/"],#nc-root header a[href="#/media"]{display:none!important}
+#nc-root [class*="AppHeaderContent"]{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#nc-root [class*="AppHeaderQuickNewButton"]{background:var(--accent)!important;color:#fff!important;border-radius:999px!important;min-height:44px;padding:0 14px;border:none!important;font-weight:600;box-shadow:var(--sh-btn)}
+#nc-root aside{display:none!important}
+/* 主区:台账纸面 */
+#nc-root main{margin:0 0 0 232px!important;background:transparent!important;border:none!important;border-radius:0!important;padding:28px 36px 60px!important;min-height:100vh}
+#nc-root [class*="CollectionContainer"],#nc-root [class*="CollectionMain"]{background:transparent!important;max-width:920px;margin:0 auto;width:100%}
+#nc-root main h1{font-size:24px;margin:0 0 4px}
+#nc-root [class*="CollectionTopContainer"]{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 22px;margin-bottom:0;background:var(--panel-soft);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-radius:24px;box-shadow:var(--sh-1)}
+#nc-root [class*="CollectionControlsContainer"]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#nc-root [class*="CollectionControlsContainer"] *{color:var(--ink)!important}
+#nc-root [class*="CollectionControlsContainer"] button{background:rgba(255,255,255,.65)!important;border:none!important;border-radius:999px!important;min-width:44px;min-height:44px;box-shadow:var(--sh-1)}
+#nc-root [class*="CollectionControlsContainer"] svg{fill:var(--ink)!important}
+/* 文章列表:行式台账,不是卡片 */
+#nc-root [class*="ListContainer"]{display:flex;flex-direction:column;background:var(--panel-soft);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:24px;box-shadow:var(--sh-1);margin-top:16px;padding:6px 10px}
+#nc-root [class*="ListCard"]{width:100%!important;background:transparent!important;border:none!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:0}
+#nc-root [class*="ListCard"]:last-child{border-bottom:none!important}
+#nc-root [class*="ListCard"]{transition:background .2s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+#nc-root [class*="ListCard"]:hover{background:rgba(255,255,255,.55)!important;border-radius:18px!important;transform:translateY(-1px)}
+#nc-root [class*="ListCardLink"]{display:block;padding:16px 18px;color:var(--ink)!important;text-decoration:none}
+#nc-root [class*="ListCardTitle"]{white-space:normal!important;overflow:visible!important;word-break:break-word;line-height:1.5;font-size:16px;font-weight:600;color:var(--ink)!important}
+#nc-root [class*="GridCard"]{background:var(--panel-soft)!important;backdrop-filter:blur(18px) saturate(1.5);border:none!important;border-radius:24px!important;box-shadow:var(--sh-1);color:var(--ink)!important}
+#nc-root [class*="GridCard"] *{white-space:normal!important;overflow:visible!important}
+/* 工具栏:一条横杠 */
+#admin-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:920px;margin:16px auto 0;padding:12px 14px;background:var(--panel);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:24px;box-shadow:var(--sh-1)}
+#admin-tools input,#admin-tools select{min-height:44px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 8px rgba(31,64,104,.14);color:var(--ink);font-size:15px}
+#admin-tools input{flex:1;min-width:180px}
+#admin-tools a,#admin-tools button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:rgba(255,255,255,.7);box-shadow:var(--sh-1);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;cursor:pointer}
+#admin-tools .primary{background:var(--accent);color:#fff;box-shadow:var(--sh-btn)}
+#admin-tools .count{color:var(--muted);font-size:13px;margin-left:auto}
+.cj-card-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:13px}
+.cj-card-meta img{width:64px;height:38px;object-fit:cover;border-radius:12px}
+.cj-badge{padding:2px 12px;border-radius:999px;background:rgba(47,127,208,.14);color:#1c5c9e;font-weight:600}
+.cj-badge.draft{background:var(--warn-bg);color:var(--warn)}
+/* 仪表盘:数字台账条+两栏清单 */
+#cj-dash{display:none;max-width:920px;margin:0 auto}
+#cj-dash.open{display:block}
+body.cj-dash-on #nc-root main>*:not(#cj-dash){display:none!important}
+#cj-dash h1{font-size:24px;margin:0 0 4px;padding:18px 22px 6px;background:var(--panel-soft);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-radius:24px 24px 0 0;box-shadow:var(--sh-1)}
+#cj-dash .sub{color:var(--muted);font-size:13px;margin:0 0 18px;padding:0 22px 16px;background:var(--panel-soft);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-radius:0 0 24px 24px}
+#cj-dash .grid{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:24px;box-shadow:var(--sh-1);margin-bottom:16px;overflow:hidden}
+#cj-dash .card{padding:16px 18px;border-right:1px solid var(--line)}
+#cj-dash .card:last-child{border-right:none}
+#cj-dash .num{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#cj-dash .lab{color:var(--muted);font-size:13px;margin-top:2px}
+#cj-dash .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+#cj-dash .cols .card{background:var(--panel);backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:24px;box-shadow:var(--sh-1);padding:16px 18px}
+#cj-dash h2{font-size:15px;margin:0 0 8px}
+#cj-dash .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#cj-dash .row:last-child{border-bottom:none}
+#cj-dash .row a{color:var(--ink);text-decoration:none;font-weight:600}
+#cj-dash .row a:hover{color:var(--accent);text-decoration:underline}
+#cj-dash .row span{color:var(--muted);white-space:nowrap;font-size:13px}
+#cj-dash .actions{display:flex;flex-direction:column}
+#cj-dash .actions a{display:flex;align-items:center;min-height:44px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+#cj-dash .actions a:last-child{border-bottom:none}
+#cj-dash .actions a:hover{color:var(--accent)}
+#cj-dash .actions a.primary{color:var(--accent)}
+#cj-dash .foot{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--muted)}
+#cj-dash .foot a{color:var(--muted)}
+
+/* v85 评论审核 GitHub 独立登录 */
+#cj-dash .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+#cj-dash .panel{background:var(--panel);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:24px;box-shadow:var(--sh-1);padding:16px 18px}
+#cj-dash .panel h2{display:flex;justify-content:space-between;align-items:baseline}
+#cj-dash .panel h2 a{font-size:13px;color:var(--accent);text-decoration:none;font-weight:600}
+#cj-dash .todo{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+#cj-dash .todo:last-child{border-bottom:none}
+#cj-dash .todo .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--warn);position:relative;top:-1px}
+#cj-dash .todo.ok .dot{background:var(--accent)}
+#cj-dash .todo a{color:var(--ink);font-weight:600;text-decoration:none}
+#cj-dash .todo a:hover{color:var(--accent);text-decoration:underline}
+#cj-dash .todo span{color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap}
+#cj-dash .cmt{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#cj-dash .cmt:last-child{border-bottom:none}
+#cj-dash .cmt b{font-size:14px}
+#cj-dash .cmt .when{color:var(--muted);font-size:12px;margin-left:8px}
+#cj-dash .cmt p{margin:4px 0;color:#3c4538;word-break:break-word}
+#cj-dash .cmt a{color:var(--accent);font-size:13px;text-decoration:none}
+#cj-dash .empty{color:var(--muted);font-size:14px;padding:10px 0}
+#cj-dash .trend{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:8px}
+#cj-dash .trend .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+#cj-dash .trend i{display:block;width:100%;max-width:26px;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px}
+#cj-dash .trend .bar.today i{background:#7db8e8}
+#cj-dash .trend span{font-size:10px;color:var(--muted);white-space:nowrap}
+#cj-dash .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+#cj-dash .kv:last-child{border-bottom:none}
+#cj-dash .kv span{color:var(--muted)}
+#cj-dash .quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#cj-dash .quick a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;box-shadow:var(--sh-1);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.7)}
+#cj-dash .quick a.primary{background:var(--accent);color:#fff;box-shadow:var(--sh-btn)}
+#cj-dash textarea{width:100%;min-height:74px;padding:12px 16px;border:none;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 8px rgba(31,64,104,.14);font-size:16px;font-family:inherit;resize:vertical}
+#cj-dash .quickrow{display:flex;gap:8px;align-items:center;margin-top:8px}
+#cj-dash .quickrow button{min-height:44px;padding:0 20px;border:none;border-radius:999px;background:var(--accent);box-shadow:var(--sh-btn);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+#cj-dash .quickrow button:disabled{opacity:.55;cursor:wait}
+#cj-dash .quickrow span{color:var(--muted);font-size:13px}
+#cj-dash .sys{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+#cj-dash .sys:last-child{border-bottom:none}
+#cj-dash .sys .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#b9c2b2}
+#cj-dash .sys .dot.ok{background:var(--accent)}
+#cj-dash .sys .dot.bad{background:#b23a2e}
+#cj-dash .sys span{color:var(--muted);font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:768px){#cj-dash .cols2{grid-template-columns:1fr}#cj-dash .trend span{display:none}#cj-dash .trend .bar:first-child span,#cj-dash .trend .bar:last-child span{display:block}}
+/* v99 完整统计放仪表盘:整宽内嵌,iframe 自适应高度,PC/移动同套 */
+#cj-dash-stats{margin-top:16px;padding:16px 18px;scroll-margin-top:18px}
+#cj-dash-stats h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cj-dash-stats h2 .sp{flex:1}
+#cj-dash-stats h2 button,#cj-dash-stats h2 a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:var(--sh-1);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+#cj-stats-frame{width:100%;border:none;border-radius:18px;min-height:640px;display:block;background:transparent}
+@media(max-width:768px){#cj-dash-stats{padding:14px 10px;scroll-margin-top:132px}#cj-stats-frame{min-height:560px}}
+/* 编辑页 */
+#nc-root [class*="EditorToolbar"]{position:sticky;top:12px;z-index:190;background:rgba(255,255,255,.72)!important;backdrop-filter:blur(18px) saturate(1.5);border:none!important;border-radius:999px!important;box-shadow:var(--sh-1);color:var(--ink)!important}
+#nc-root [class*="ControlPaneContainer"]{max-width:820px;margin:0 auto;background:transparent!important;color:var(--ink)!important}
+#nc-root label{color:var(--muted)!important;font-weight:600}
+#nc-root button,#nc-root a[class*="Button"]{border-radius:999px!important;min-height:44px}
+#nc-root input,#nc-root select{border-radius:999px!important;font-size:16px!important;background:rgba(255,255,255,.88)!important;border:none!important;box-shadow:inset 0 2px 8px rgba(31,64,104,.14);color:var(--ink)!important}
+#nc-root textarea{border-radius:18px!important;font-size:16px!important;background:rgba(255,255,255,.88)!important;border:none!important;box-shadow:inset 0 2px 8px rgba(31,64,104,.14);color:var(--ink)!important}
+#nc-root input:focus,#nc-root textarea:focus,#nc-root select:focus{outline:2px solid var(--accent)!important;outline-offset:1px}
+#nc-root button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#admin-wordcount{position:fixed;right:16px;bottom:16px;z-index:95;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.5);box-shadow:var(--sh-1);color:var(--ink);font-size:13px;display:none}
+/* 登录:一张白纸卡 */
+/* v88 登录卡浅玻璃:Decap emotion 深底盖不住,任意元素+更高透明度+JS 内联兜底 */
+#nc-root [class*="AuthenticationPage"]{width:min(380px,calc(100vw - 32px))!important;height:auto!important;min-height:0!important;margin:12vh auto 24px!important;padding:36px 32px 28px!important;gap:20px!important;background:rgba(255,255,255,.84)!important;background-color:rgba(255,255,255,.84)!important;background-image:none!important;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:none!important;border-radius:24px!important;box-shadow:var(--sh-2);color:var(--ink)!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+#nc-root [class*="AuthenticationPage"]>div,#nc-root [class*="AuthenticationPage"]>span{background:transparent!important;background-image:none!important;color:var(--ink)!important}
+#nc-root div:has(>[class*="AuthenticationPage"]){background:transparent!important;background-image:none!important;display:flex!important;align-items:flex-start!important;justify-content:center!important;min-height:100vh!important}
+#nc-root [class*="AuthenticationPage"] a:has(svg),#nc-root [class*="AuthenticationPage"] span:has(>svg),#nc-root [class*="AuthenticationPage"] div:has(>svg[class*="Decap"]),#nc-root [class*="AuthenticationPage"] svg[class*="Decap"],#nc-root [class*="AuthenticationPage"] svg[class*="Netlify"]{display:none!important}
+#nc-root section[class*="AuthenticationPage"] img{width:72px!important;height:72px;object-fit:cover;border-radius:50%;display:block;margin:0 auto}
+#nc-root section[class*="AuthenticationPage"]>span{display:block;margin:0 auto!important;text-align:center}
+#nc-root section[class*="AuthenticationPage"] button[class*="LoginButton"]{width:100%;min-height:50px;border:none!important;border-radius:999px!important;background:var(--accent)!important;box-shadow:var(--sh-btn);color:#fff!important;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#nc-root section[class*="AuthenticationPage"] button[class*="LoginButton"] svg{fill:#fff;width:20px;height:20px}
+#nc-root section[class*="AuthenticationPage"] a[class*="GoBackButton"]{margin:0!important;color:var(--muted)!important;text-decoration:none;font-size:14px;text-align:center}
+#nc-root section[class*="AuthenticationPage"]>svg,#nc-root section[class*="AuthenticationPage"] svg[class*="NetlifyCreditIcon"],#nc-root section[class*="AuthenticationPage"] svg[class*="DecapLogoIcon"]{display:none!important}
+#nc-root a:has(svg[class*="NetlifyCreditIcon"]){display:none!important}
+/* 统计/评论面板:整页纸面 */
+#admin-stats-panel,#cj-comments{position:fixed;inset:0;left:232px;z-index:500;display:none;flex-direction:column;background:transparent}
+#admin-stats-panel.open,#cj-comments.open{display:flex}
+#admin-stats-bar,#cj-comments-bar{display:flex;align-items:center;gap:8px;margin:12px 18px 0;padding:10px 18px;flex-wrap:wrap;background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);border-radius:999px;box-shadow:var(--sh-1)}
+#admin-stats-bar b,#cj-comments-bar b{font-size:16px;margin-right:auto}
+#admin-stats-bar button,#admin-stats-bar a,#cj-comments-bar button,#cj-comments-bar a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;box-shadow:var(--sh-1);background:rgba(255,255,255,.7);color:var(--ink);font-size:14px;text-decoration:none;cursor:pointer}
+#admin-stats-bar .primary,#cj-comments-bar .primary{background:var(--accent);color:#fff;box-shadow:var(--sh-btn)}
+.cj-comments-hint{font-size:13px;opacity:.75}
+@media(max-width:700px){.cj-comments-hint{flex-basis:100%}}
+#admin-stats-frame,#cj-comments-frame{flex:1;width:100%;border:none;min-height:0}
+/* 加载 */
+#admin-loader{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:transparent;opacity:0;pointer-events:auto;animation:loader-in .25s ease .3s forwards}
+#admin-loader.done{opacity:0!important;pointer-events:none;transition:opacity .3s ease}
+@keyframes loader-in{to{opacity:1}}
+#admin-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10001;background:rgba(255,255,255,.4)}
+#admin-progress i{display:block;height:100%;width:40%;background:var(--accent);animation:progress-slide 1.1s ease infinite}
+#admin-progress.done i{animation:none;width:100%}
+@keyframes progress-slide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.nest-card{display:flex;align-items:center;gap:14px;padding:18px 26px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.5);border:none;border-radius:999px;box-shadow:var(--sh-2)}
+.nest-card img{width:44px;height:44px;border-radius:50%}
+.nest-card b{font-size:16px}.nest-card span{color:var(--muted);font-size:13px}
+.nest-dots{display:inline-flex;gap:5px;margin-left:8px}
+.nest-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:dotPress 1.05s ease-in-out infinite}
+.nest-dots i:nth-child(2){animation-delay:.14s}.nest-dots i:nth-child(3){animation-delay:.28s}
+@keyframes dotPress{0%,100%{opacity:.35}40%{opacity:1}}
+#admin-loader .load-error{display:none;text-align:center;margin-top:14px}
+#admin-loader.failed .load-error{display:block}
+#admin-loader .load-error button{min-height:44px;padding:0 22px;border:none;border-radius:999px;background:var(--accent);box-shadow:var(--sh-btn);color:#fff;cursor:pointer}
+@media(max-width:768px){
+  #nc-root header{left:8px;right:8px;top:8px;bottom:auto;width:auto;padding:8px 10px;overflow:visible;border-radius:999px!important}
+  #admin-bg.ready{opacity:.42;background-position:center 30%}
+  #cj-shell{flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}
+  #cj-shell::-webkit-scrollbar{display:none}
+  #cj-shell .brand{display:none}
+  #cj-shell a{white-space:nowrap;padding:0 14px}
+  #cj-shell .spacer{display:none}
+  #nc-root [class*="AppHeaderContent"]{flex-direction:row;margin-top:8px}
+  #nc-root main{margin:132px 0 0!important;padding:14px 12px 48px!important}
+  #cj-dash .grid{border-radius:20px}#cj-dash .panel{border-radius:20px}
+  #nc-root [class*="ListContainer"]{border-radius:20px}
+  #cj-dash .grid{grid-template-columns:repeat(2,1fr)}
+  #cj-dash .card{border-bottom:1px solid var(--line)}
+  #cj-dash .cols{grid-template-columns:1fr}
+  #admin-tools input{flex-basis:100%}
+  #admin-tools select,#admin-tools a{flex:1;justify-content:center}
+  #admin-stats-panel,#cj-comments{left:0}
+  #admin-wordcount{right:10px;bottom:10px}
+  #nc-root [class*="AuthenticationPage"]{margin-top:8vh!important;padding:28px 20px 22px!important}
+}
+@media(prefers-reduced-motion:reduce){#admin-loader,#admin-progress{display:none!important}.nest-dots i{animation:none}}
+
+/* v99 后台昼夜切换:效果同主站(深蓝玻璃/背景压暗/胶囊),存储独立 cj-admin-theme 不与主站联动 */
+body,#nc-root header,#cj-dash .panel,#cj-dash .grid,#admin-tools,#nc-root [class*="ListContainer"],#nc-root [class*="CollectionTopContainer"]{transition:background-color .45s ease,color .45s ease,box-shadow .45s ease}
+.cj-theme-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:var(--sh-1);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;transition:transform .4s cubic-bezier(.22,1,.36,1),background-color .45s ease,color .45s ease}
+.cj-theme-btn:hover{transform:rotate(3deg) scale(1.03)}
+.cj-theme-btn:active{transform:scale(.95)}
+.cj-theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cj-theme-btn svg{width:17px;height:17px;flex:none}
+#cj-theme-login{position:fixed;top:14px;right:14px;z-index:600;width:auto;padding:0 18px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+body:has(#nc-root header) #cj-theme-login{display:none}
+html[data-admin-theme="dark"]{--ink:#e8eff8;--muted:#bcd7f2;--line:rgba(188,215,242,.16);
+--panel:rgba(22,32,48,.76);--panel-soft:rgba(22,32,48,.68);--warn:#f0c36d;--warn-bg:rgba(90,64,20,.55);
+--sh-1:inset 0 1px 0 rgba(255,255,255,.10),0 3px 8px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.38);
+--sh-2:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.36),0 18px 42px rgba(0,0,0,.46)}
+html[data-admin-theme="dark"] body{background:#0f1724}
+html[data-admin-theme="dark"] #admin-bg.ready{opacity:.34;filter:saturate(.78) brightness(.8)}
+html[data-admin-theme="dark"] #nc-root header{background:rgba(20,30,46,.62)!important}
+html[data-admin-theme="dark"] #cj-shell a:hover{background:rgba(124,196,255,.14)}
+html[data-admin-theme="dark"] #cj-shell .site,html[data-admin-theme="dark"] .cj-theme-btn{background:rgba(30,44,66,.65)}
+html[data-admin-theme="dark"] #cj-theme-login{background:rgba(30,44,66,.72)}
+html[data-admin-theme="dark"] #nc-root [class*="ListCard"]:hover{background:rgba(124,196,255,.10)!important}
+html[data-admin-theme="dark"] #nc-root [class*="CollectionControlsContainer"] button{background:rgba(30,44,66,.8)!important}
+html[data-admin-theme="dark"] #admin-tools input,html[data-admin-theme="dark"] #admin-tools select{background:rgba(30,44,66,.88);color:var(--ink);box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+html[data-admin-theme="dark"] #admin-tools a,html[data-admin-theme="dark"] #admin-tools button{background:rgba(30,44,66,.8);color:var(--ink)}
+html[data-admin-theme="dark"] #admin-tools .primary{background:var(--accent);color:#fff}
+html[data-admin-theme="dark"] .cj-badge{background:rgba(124,196,255,.16);color:#7cc4ff}
+html[data-admin-theme="dark"] #cj-dash .cmt p{color:#d5e4f4}
+html[data-admin-theme="dark"] #cj-dash .quick a{background:rgba(30,44,66,.8);color:var(--ink)}
+html[data-admin-theme="dark"] #cj-dash .quick a.primary{background:var(--accent);color:#fff}
+html[data-admin-theme="dark"] #cj-dash textarea{background:rgba(30,44,66,.88);color:var(--ink);box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+html[data-admin-theme="dark"] #cj-dash-stats h2 button,html[data-admin-theme="dark"] #cj-dash-stats h2 a{background:rgba(30,44,66,.8);color:var(--ink)}
+html[data-admin-theme="dark"] #nc-root [class*="EditorToolbar"]{background:rgba(20,30,46,.78)!important}
+html[data-admin-theme="dark"] #nc-root input,html[data-admin-theme="dark"] #nc-root select,html[data-admin-theme="dark"] #nc-root textarea{background:rgba(30,44,66,.88)!important;color:var(--ink)!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.35)}
+html[data-admin-theme="dark"] #nc-root [contenteditable="true"]{background:rgba(22,32,48,.72)!important;color:var(--ink)!important;border-radius:18px}
+html[data-admin-theme="dark"] #admin-wordcount{background:rgba(30,44,66,.78);color:var(--ink)}
+html[data-admin-theme="dark"] #nc-root [class*="AuthenticationPage"]{background:rgba(22,32,48,.86)!important;background-color:rgba(22,32,48,.86)!important;color:var(--ink)!important}
+html[data-admin-theme="dark"] #admin-stats-bar,html[data-admin-theme="dark"] #cj-comments-bar{background:rgba(20,30,46,.72)}
+html[data-admin-theme="dark"] #admin-stats-bar button,html[data-admin-theme="dark"] #admin-stats-bar a,html[data-admin-theme="dark"] #cj-comments-bar button,html[data-admin-theme="dark"] #cj-comments-bar a{background:rgba(30,44,66,.8);color:var(--ink)}
+html[data-admin-theme="dark"] #admin-stats-bar .primary,html[data-admin-theme="dark"] #cj-comments-bar .primary{background:var(--accent);color:#fff}
+html[data-admin-theme="dark"] .nest-card{background:rgba(22,32,48,.84)}
+html[data-admin-theme="dark"] .nest-card span{color:#bcd7f2}
+@media(max-width:768px){
+  .cj-theme-btn{width:auto;white-space:nowrap;margin:0}
+  html[data-admin-theme="dark"] #admin-bg.ready{opacity:.30}
+}
+@media(prefers-reduced-motion:reduce){.cj-theme-btn{transition:none}body,#nc-root header{transition:none}}
+/* v99 后台昼夜圆形扩散:同主站 View Transition,存储仍独立 */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+.cj-theme-btn svg{transition:transform .55s cubic-bezier(.22,1,.36,1)}
+html[data-admin-theme="dark"] .cj-theme-btn svg{transform:rotate(40deg) scale(1.08)}
+@media(prefers-reduced-motion:reduce){.cj-theme-btn svg{transition:none}}
+
+
+/* v99 unslop:与主站同令牌(时长/缓动/按压/焦点/图标),胶囊玻璃为既定品牌保留 */
+:root{--cj-ease:cubic-bezier(.22,1,.36,1);--cj-fast:.18s;--cj-base:.28s}
+#cj-shell a:active,#cj-dash .quick a:active,#cj-dash .quickrow button:active,.cj-theme-btn:active{transform:scale(.97)}
+#cj-shell a svg,#cj-dash button svg{width:18px;height:18px;flex:none}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:768px){#cj-shell a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#cj-shell a,#cj-dash .quick a{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="admin-bg" aria-hidden="true"></div>
+<button type="button" id="cj-theme-login" class="cj-theme-btn" data-cj-theme aria-pressed="false"></button>
+<div id="admin-progress" aria-hidden="true"><i></i></div>
+<div id="admin-loader" role="status" aria-label="后台加载中">
+  <div>
+    <div class="nest-card"><img src="/chunjiangjin-preview/assets/images/avatar.webp" alt=""><div><b>春将近的小窝后台</b><br><span>小窝开门中，正在打开编辑器…</span><span class="nest-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+    <div class="load-error"><p>编辑器加载超时，可能是网络或 CDN 问题。</p><button type="button" onclick="location.reload()">重新加载</button></div>
+  </div>
+</div>
+
+<script>
+/* v99 后台昼夜:单独存 cj-admin-theme,与主站 theme 互不读写、互不联动 */
+(function(){
+  var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function cur(){return document.documentElement.dataset.adminTheme==='dark'?'dark':'light';}
+  function paint(){
+    var dark=cur()==='dark';
+    document.querySelectorAll('[data-cj-theme]').forEach(function(b){
+      b.innerHTML=(dark?SUN:MOON)+'<span>'+(dark?'切换白天':'切换夜晚')+'</span>';
+      b.setAttribute('aria-pressed',dark?'true':'false');
+      b.setAttribute('aria-label',dark?'后台切换到白天模式':'后台切换到夜晚模式');
+      b.title='只切换后台,不影响博客主站';
+    });
+  }
+  function apply(t,save){
+    document.documentElement.dataset.adminTheme=t;
+    if(save){try{localStorage.setItem('cj-admin-theme',t);}catch(e){}}
+    paint();
+    /* 统计 iframe 跟后台走(同属后台),已加载才刷新,未加载下次打开自读 cj-admin-theme */
+    ['cj-stats-frame','admin-stats-frame'].forEach(function(id){
+      var f=document.getElementById(id);
+      if(f&&f.getAttribute('src')&&f.getAttribute('src')!=='about:blank')
+        f.src='/chunjiangjin-preview/admin/stats/?embed=1&t='+Date.now();
+    });
+  }
+  var busy=false;
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest&&e.target.closest('[data-cj-theme]');
+    if(!btn||busy)return;
+    var next=cur()==='dark'?'light':'dark';
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce||!document.startViewTransition){apply(next,true);return;}
+    busy=true;
+    var r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    var radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    var vt=document.startViewTransition(function(){apply(next,true);});
+    vt.ready.then(function(){
+      document.documentElement.animate(
+        {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+radius+'px at '+x+'px '+y+'px)']},
+        {duration:620,easing:'cubic-bezier(.22,1,.36,1)',pseudoElement:'::view-transition-new(root)'});
+    }).catch(function(){});
+    vt.finished.finally(function(){busy=false;});
+  });
+  window.__cjAdminTheme={get:cur,apply:apply,paint:paint};
+  paint();
+})();
+</script>
+<script>
+/* 背景随机更换：与前台同一图池、同一 key(bg-last)，PC横图/移动竖图，避开上一张，
+   预加载才切换不闪白；跨断点 resize 重选（与前台一致） */
+(function(){
+  function apply(){
+    var mobile=matchMedia('(max-width:768px)').matches;
+    var pool=mobile?['bg-home-mobile.webp','cover-cumulonimbus.webp','cover-whale.webp']
+                    :['bg-home-desktop.webp','cover-cumulonimbus.webp','cover-whale.webp','cover-cloud.webp'];
+    var last=null;try{last=localStorage.getItem('bg-last');}catch(e){}
+    var choices=pool.filter(function(x){return x!==last;});
+    var pick=choices[Math.floor(Math.random()*choices.length)]||pool[0];
+    try{localStorage.setItem('bg-last',pick);}catch(e){}
+    var url='/chunjiangjin-preview/assets/images/'+pick,img=new Image();
+    img.onload=function(){var bg=document.getElementById('admin-bg');bg.style.backgroundImage='url('+url+')';requestAnimationFrame(function(){bg.classList.add('ready');});};
+    img.src=url;
+  }
+  apply();
+  var wasMobile=matchMedia('(max-width:768px)').matches;
+  addEventListener('resize',function(){
+    var m=matchMedia('(max-width:768px)').matches;
+    if(m!==wasMobile){wasMobile=m;apply();}
+  },{passive:true});
+})();
+/* v88 登录卡兜底:内联 !important 压 Decap 深底,藏 Decap/Netlify logo 防与返回主页重叠 */
+(function(){
+  function fix(){
+    var btn=document.querySelector('#nc-root button[class*="LoginButton"]');
+    if(!btn)return false;
+    var card=btn.closest('[class*="AuthenticationPage"]')||btn.parentElement;
+    var el=card;
+    while(el&&el.id!=='nc-root'){el.style.setProperty('background','transparent','important');el.style.setProperty('background-image','none','important');el=el.parentElement;}
+    var dark=document.documentElement.dataset.adminTheme==='dark';
+    card.style.setProperty('background',dark?'rgba(22,32,48,.88)':'rgba(255,255,255,.86)','important');
+    card.style.setProperty('background-image','none','important');
+    card.style.setProperty('backdrop-filter','blur(18px) saturate(1.5)','important');
+    card.style.setProperty('color',dark?'#e8eff8':'#1f2a37','important');
+    card.style.setProperty('border-radius','24px','important');
+    card.querySelectorAll('svg').forEach(function(svg){
+      if(btn.contains(svg))return;
+      var wrap=svg.closest('a,span,div'); if(wrap&&wrap!==card&&!wrap.contains(btn))wrap.style.setProperty('display','none','important');
+      svg.style.setProperty('display','none','important');
+    });
+    card.querySelectorAll('a,span,div,p').forEach(function(n){
+      var t=(n.textContent||'').trim();
+      if(/^(Decap|Powered by (Decap|Netlify))$/i.test(t)&&!n.contains(btn))n.style.setProperty('display','none','important');
+    });
+    var back=card.querySelector('a[class*="GoBackButton"]');
+    if(back){back.style.setProperty('display','block','important');back.style.setProperty('margin-top','4px','important');back.style.setProperty('color',dark?'#bcd7f2':'#435468','important');}
+    return true;
+  }
+  /* v108 轮询改观察器:登录卡修好或已登录(出现 header)即断开,不常驻;登出回登录页由 hashchange 重新武装 */
+  var mo=null;
+  function arm(){
+    if(mo||fix())return;
+    mo=new MutationObserver(function(){
+      if(fix()||document.querySelector('#nc-root header')){mo.disconnect();mo=null;}
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+    setTimeout(function(){if(mo){mo.disconnect();mo=null;}},30000);
+  }
+  arm();
+  addEventListener('hashchange',function(){setTimeout(arm,300);});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-cj-theme]'))setTimeout(fix,60);});
+})();
+/* 访客统计独立面板:壳导航/仪表盘为日常入口,此面板保留 __openAdminStats 备用入口 */
+(function(){
+  var panel=document.createElement('section');panel.id='admin-stats-panel';panel.setAttribute('aria-label','访客统计台');
+  panel.innerHTML='<div id="admin-stats-bar"><b>访客统计台</b>'
+    +'<button type="button" id="admin-stats-refresh">刷新数据</button>'
+    +'<a href="/chunjiangjin-preview/admin/stats/" target="_blank" rel="noopener">独立打开</a>'
+    +'<button type="button" class="primary" id="admin-stats-close">返回后台</button></div>'
+    +'<iframe id="admin-stats-frame" title="访客统计台" src="about:blank"></iframe>';
+  document.body.appendChild(panel);
+  function openStats(){
+    var f=document.getElementById('admin-stats-frame');
+    if(f.getAttribute('src')==='about:blank')f.src='/chunjiangjin-preview/admin/stats/?embed=1';
+    panel.classList.add('open');
+    document.getElementById('admin-stats-close').focus();
+  }
+  function closeStats(){panel.classList.remove('open');}
+  window.__openAdminStats=openStats;
+  document.getElementById('admin-stats-close').addEventListener('click',closeStats);
+  document.getElementById('admin-stats-refresh').addEventListener('click',function(){
+    var f=document.getElementById('admin-stats-frame');f.src='/chunjiangjin-preview/admin/stats/?embed=1&t='+Date.now();});
+  addEventListener('keydown',function(e){if(e.key==='Escape')closeStats();});
+})();
+/* 加载层退场：Decap 顶栏或登录卡出现才算就绪，进度条走完再淡出；
+   10s 未就绪显示错误+重试，不留白页。v108 轮询改观察器,就绪即断开 */
+(function(){
+  var start=Date.now(),done=false,mo=null;
+  function finish(){
+    if(done)return;done=true;
+    if(mo){mo.disconnect();mo=null;}
+    var l=document.getElementById('admin-loader'),bar=document.getElementById('admin-progress');
+    if(bar){bar.classList.add('done');setTimeout(function(){bar.remove();},350);}
+    if(l){l.classList.add('done');setTimeout(function(){l.remove();},400);}
+  }
+  function check(){
+    var root=document.getElementById('nc-root');
+    var ready=root&&(root.querySelector('header')||root.querySelector('section[class*="AuthenticationPage"]'));
+    if(ready){
+      var wait=Math.max(0,500-(Date.now()-start));
+      if(mo){mo.disconnect();mo=null;}
+      setTimeout(finish,wait);
+      return true;
+    }
+    return false;
+  }
+  if(!check()){
+    mo=new MutationObserver(check);
+    mo.observe(document.body,{childList:true,subtree:true});
+  }
+  setTimeout(function(){
+    if(done||check())return;
+    if(mo){mo.disconnect();mo=null;}
+    var l=document.getElementById('admin-loader'),bar=document.getElementById('admin-progress');
+    if(l)l.classList.add('failed');
+    if(bar)bar.remove();
+  },10000);
+})();
+</script>
+<!-- Decap 版本锁定 3.20.0：注入样式依赖其 DOM 结构，升级时回归测试 -->
+<script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"></script>
+<script>
+/* v108 Decap 官方扩展点收口:预览样式/模板、编辑器组件、保存事件全部走 register*,
+   每项独立 try,单项失败不拖垮其余扩展与 Decap 本体。
+   官方文档: decapcms.org/docs/customization/ 与 /docs/registering-events/ (锁定 3.20.0) */
+if(window.CMS){
+  function reg(fn){try{fn();}catch(e){if(window.console)console.warn('[cj-admin] 扩展注册失败',e);}}
+  /* registerPreviewStyle:预览窗格排版对齐 Butterfly 文章页(封面/标题/元信息/正文/代码/表格) */
+  reg(function(){CMS.registerPreviewStyle([
+    'body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2a37;line-height:1.8;padding:24px;background:rgba(255,255,255,.94)}',
+    'article{max-width:760px;margin:0 auto}h1{font-size:28px;line-height:1.35;margin:16px 0 8px}h2{font-size:22px;margin:28px 0 10px}h3{font-size:18px;margin:22px 0 8px}h4{font-size:16px}',
+    'a{color:#1c6cb8;text-decoration:none}a:hover{text-decoration:underline}hr{border:none;border-top:1px solid rgba(31,64,104,.16);margin:28px 0}',
+    'ul,ol{padding-left:1.4em}li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th,td{border:1px solid rgba(31,64,104,.18);padding:8px 12px;text-align:left}th{background:rgba(47,127,208,.08)}',
+    'img{max-width:100%;border-radius:18px;display:block}.cover{width:100%;aspect-ratio:16/9;object-fit:cover}',
+    'pre{background:#282c34;color:#abb2bf;border-radius:16px;padding:16px;overflow:auto;font-size:13px;line-height:1.65}code{font-family:Consolas,monospace}p code,li code{background:rgba(47,127,208,.10);border-radius:6px;padding:1px 6px;font-size:.92em}pre code{background:none;padding:0}',
+    'blockquote{border-left:4px solid #2f7fd0;margin:16px 0;padding:4px 16px;color:#435468;background:rgba(47,127,208,.06);border-radius:0 12px 12px 0}',
+    '.meta{color:#435468;font-size:14px}.meta .cat{margin-right:10px}.meta .date{margin-right:10px}',
+    '.tag{display:inline-block;background:rgba(47,127,208,.12);color:#1c6cb8;border-radius:999px;padding:2px 12px;margin-right:6px;font-size:13px}',
+    '.draft{display:inline-block;background:rgba(246,234,210,.95);color:#8a5a12;border-radius:999px;padding:2px 12px;margin-right:10px;font-size:13px;font-weight:600}',
+    '.desc{color:#435468;background:rgba(47,127,208,.06);border-radius:14px;padding:12px 16px}'
+  ].join('\n'),{raw:true});});
+  function fmtDate(v){
+    if(!v)return '';
+    var d=new Date(v);if(isNaN(d))return String(v);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  /* registerPreviewTemplate:文章与随笔同模板(此前 life 漏注册,走默认预览);草稿徽标与更新日期一并呈现 */
+  var PostPreview=createClass({
+    render:function(){
+      var entry=this.props.entry,cover=entry.getIn(['data','cover']),tags=entry.getIn(['data','tags']);
+      var meta=[];
+      if(entry.getIn(['data','draft']))meta.push(h('span',{className:'draft',key:'draft'},'草稿'));
+      meta.push(h('span',{className:'date',key:'date'},fmtDate(entry.getIn(['data','date']))));
+      var updated=entry.getIn(['data','updated']);
+      if(updated)meta.push(h('span',{className:'date',key:'updated'},'更新 '+fmtDate(updated)));
+      meta.push(h('span',{className:'cat',key:'cat'},entry.getIn(['data','categories'])||''));
+      if(tags&&tags.forEach){tags.forEach(function(t,i){meta.push(h('span',{className:'tag',key:'tag'+i},'# '+t));});}
+      var desc=entry.getIn(['data','description']),coverUrl='';
+      if(cover){try{coverUrl=this.props.getAsset(cover).toString();}catch(e){coverUrl=String(cover);}}
+      return h('article',{},
+        coverUrl?h('img',{className:'cover',src:coverUrl,alt:''}):null,
+        h('h1',{},entry.getIn(['data','title'])||'未命名'),
+        h('p',{className:'meta'},meta),
+        desc?h('p',{className:'desc'},desc):null,
+        h('div',{},this.props.widgetFor('body')));
+    }
+  });
+  reg(function(){CMS.registerPreviewTemplate('posts',PostPreview);});
+  reg(function(){CMS.registerPreviewTemplate('life',PostPreview);});
+  /* 页面文件集合预览:模板名取文件 name(about/friends/dynamic),官方约定 */
+  var PagePreview=createClass({
+    render:function(){
+      return h('article',{},
+        h('h1',{},this.props.entry.getIn(['data','title'])||'未命名'),
+        h('div',{},this.props.widgetFor('body')));
+    }
+  });
+  ['about','friends','dynamic'].forEach(function(name){
+    reg(function(){CMS.registerPreviewTemplate(name,PagePreview);});
+  });
+  /* registerEditorComponent:提示框原子块;WP 骨架走 config.yml body default,不吞整篇 */
+  reg(function(){CMS.registerEditorComponent({
+    id:'tip-box',label:'提示框',
+    fields:[{name:'text',label:'提示内容',widget:'text'}],
+    pattern:/^> \*\*提示\*\*：(.*)$/m,
+    fromBlock:function(m){return{text:m[1]};},
+    toBlock:function(o){return '> **提示**：'+(o.text||'');},
+    toPreview:function(o){return '提示：'+(o.text||'');}
+  });});
+  /* registerEventListener preSave:只做无损规范化(标题/摘要去首尾空白),
+     始终返回 Immutable data(无改动返回原 data),异常也回原 data,绝不吞保存 */
+  reg(function(){CMS.registerEventListener({name:'preSave',handler:function(e){
+    var entry=e&&e.entry,data=entry&&entry.get?entry.get('data'):null;
+    if(!data||!data.get)return entry;
+    try{
+      var out=data;
+      ['title','description'].forEach(function(k){
+        var v=data.get(k);
+        if(typeof v==='string'&&v.trim()!==v)out=out.set(k,v.trim());
+      });
+      return out;
+    }catch(err){return data;}
+  }});});
+  /* registerEventListener postSave:保存成功反馈与未保存状态清除走官方事件,
+     不再嗅探保存按钮文字、不再观察 Decap 通知 DOM(原生通知仍保留) */
+  reg(function(){CMS.registerEventListener({name:'postSave',handler:function(){
+    window.__cjDirty=false;
+    if(window.__cjWordcount)window.__cjWordcount();
+    if(window.cjToast)window.cjToast('已保存并提交到 GitHub，约 2 分钟后正式站更新');
+  }});});
+}
+</script>
+
+<script>
+/* v77 实用组件:搜索/分类筛选/草稿筛选/封面预览/字数/快捷碎碎念/统计集成 */
+(function(){
+  var meta={},loaded=false;
+  fetch('/chunjiangjin-preview/admin/meta.json').then(function(r){return r.json()}).then(function(d){
+    (d.posts||[]).forEach(function(p){meta[p.title]=p});loaded=true;enrich();
+  }).catch(function(){});
+  function cards(){return Array.prototype.slice.call(document.querySelectorAll('#nc-root [class*="ListCard"],#nc-root [class*="GridCard"]'))}
+  function titleOf(c){var t=c.querySelector('[class*="ListCardTitle"]')||c;return (t.textContent||'').split('·')[0].trim()}
+  function enrich(){
+    cards().forEach(function(c){
+      if(c.querySelector('.cj-card-meta'))return;
+      var p=meta[titleOf(c)]; if(!p)return;
+      var d=document.createElement('div');d.className='cj-card-meta';
+      /* v108 meta 数据一律 textContent 落地,不拼 innerHTML(标题/标签含尖括号也不进 DOM 解析) */
+      if(p.cover&&(/^(\/|https:\/\/)/.test(p.cover))){
+        var img=document.createElement('img');img.src=p.cover;img.alt='封面预览';d.appendChild(img);
+      }
+      var badge=document.createElement('span');
+      badge.className='cj-badge'+(p.draft?' draft':'');
+      badge.textContent=p.draft?'草稿':'已发布';d.appendChild(badge);
+      if(p.categories[0]){
+        var cat=document.createElement('span');cat.className='cj-badge';
+        cat.textContent=p.categories[0];d.appendChild(cat);
+      }
+      var words=document.createElement('span');words.textContent=p.words+' 字';d.appendChild(words);
+      if(p.tags.length){
+        var tg=document.createElement('span');tg.textContent='# '+p.tags.join(' # ');d.appendChild(tg);
+      }
+      (c.querySelector('a')||c).appendChild(d);
+      c.dataset.category=p.categories[0]||'';c.dataset.draft=p.draft?'1':'0';
+    });
+    apply();
+  }
+  function apply(){
+    var q=(document.getElementById('admin-search')||{}).value||'';
+    var cat=(document.getElementById('admin-cat')||{}).value||'';
+    var dr=(document.getElementById('admin-draft')||{}).value||'';
+    var n=0;
+    cards().forEach(function(c){
+      var ok=(!q||c.textContent.toLowerCase().indexOf(q.toLowerCase())>-1)
+        &&(!cat||c.dataset.category===cat)&&(!dr||c.dataset.draft===dr);
+      c.style.display=ok?'':'none'; if(ok)n++;
+    });
+    var el=document.getElementById('admin-count'); if(el)el.textContent='显示 '+n+' 篇';
+  }
+  function ensureTools(){
+    var main=document.querySelector('#nc-root main'); if(!main)return;
+    var isList=/^#\/collections\/(posts|life)$/.test(location.hash);
+    var tools=document.getElementById('admin-tools');
+    if(!isList){if(tools)tools.remove();return;}
+    if(!tools){
+      tools=document.createElement('div');tools.id='admin-tools';
+      tools.innerHTML='<input id="admin-search" type="search" placeholder="搜索标题 / 标签" aria-label="搜索文章">'
+        +'<select id="admin-cat" aria-label="分类筛选"><option value="">全部分类</option>'
+        +['Web 安全','PWN','Reverse 逆向','Crypto 密码','Misc 杂项','生活随笔','学习记录','比赛记录'].map(function(c){return '<option>'+c+'</option>'}).join('')
+        +'</select><select id="admin-draft" aria-label="草稿筛选"><option value="">全部状态</option><option value="0">已发布</option><option value="1">草稿</option></select>'
+        +'<a class="primary" href="#collections/pages/entries/dynamic">快捷碎碎念</a>'
+        +'<span class="count" id="admin-count"></span>';
+      var top=main.querySelector('[class*="CollectionTopContainer"]');
+      if(top&&top.parentNode)top.parentNode.insertBefore(tools,top.nextSibling);else main.insertBefore(tools,main.firstChild);
+      tools.addEventListener('input',apply);tools.addEventListener('change',apply);
+    }
+    enrich();
+  }
+  /* 编辑字数:统计正文区文本,阅读时长按400字/分;未保存标记读自有状态 __cjDirty */
+  var wc=document.createElement('div');wc.id='admin-wordcount';document.body.appendChild(wc);
+  function wordcount(){
+    var editing=location.hash.indexOf('/entries/')>-1||/\/new(\/|$)/.test(location.hash);
+    if(!editing){wc.style.display='none';return;}
+    var areas=document.querySelectorAll('#nc-root textarea,#nc-root [contenteditable="true"]');
+    var text='';areas.forEach(function(a){text+=(a.value||a.textContent||'')});
+    var n=text.replace(/\s/g,'').length;
+    wc.textContent=(window.__cjDirty?'● 未保存 · ':'')+n+' 字 · 约 '+Math.max(1,Math.ceil(n/400))+' 分钟';
+    wc.style.display='block';
+  }
+  window.__cjWordcount=wordcount;
+  /* v108 永久 800ms 轮询退役:列表工具条靠观察器等 Decap 渲染,字数靠 input 事件,路由靠 hashchange */
+  var scheduled=false;
+  function schedule(){
+    if(scheduled)return;scheduled=true;
+    requestAnimationFrame(function(){scheduled=false;ensureTools();});
+  }
+  new MutationObserver(function(){
+    if(/^#\/collections\/(posts|life)$/.test(location.hash))schedule();
+  }).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('input',function(){
+    if(location.hash.indexOf('/entries/')>-1||/\/new(\/|$)/.test(location.hash)){
+      window.__cjDirty=true;wordcount();
+    }
+  },true);
+  addEventListener('hashchange',function(){setTimeout(function(){ensureTools();wordcount();},300);});
+  ensureTools();wordcount();
+})();
+</script>
+
+<script>
+/* v79 单壳导航 + 仪表盘 + 评论审核
+   路由约定:#cj/dashboard 仪表盘(自有),其余走 Decap hash;统计/评论为内嵌面板 */
+(function(){
+  /* v99 信息架构:工作台(仪表盘含统计)→内容→互动;统计不单列入口 */
+  var NAV=[['工作台'],['仪表盘','#cj/dashboard','dash'],
+    ['内容'],['文章','#collections/posts','posts'],
+    ['随笔','#collections/life','life'],['页面','#collections/pages','pages'],
+    ['媒体','#media','media'],
+    ['互动'],['评论审核','#cj/comments','comments']];
+  var shell=null,dash=null,comments=null,metaCache=null;
+  function buildShell(){
+    var header=document.querySelector('#nc-root header');
+    if(!header||document.getElementById('cj-shell'))return !!header;
+    shell=document.createElement('nav');shell.id='cj-shell';shell.setAttribute('aria-label','后台导航');
+    shell.innerHTML='<span class="brand">春将近的小窝<small>后台</small></span>'
+      +NAV.map(function(n){return n.length===1?'<span class="group">'+n[0]+'</span>':'<a href="'+n[1]+'" data-key="'+n[2]+'">'+n[0]+'</a>'}).join('')
+      +'<span class="spacer"></span><button type="button" class="cj-theme-btn" data-cj-theme aria-pressed="false"></button>'
+      +'<a class="site" href="/chunjiangjin-preview/" target="_blank" rel="noopener">查看站点</a>';
+    if(window.__cjAdminTheme)window.__cjAdminTheme.paint();
+    header.insertBefore(shell,header.firstChild);
+    shell.addEventListener('click',function(e){
+      var a=e.target.closest('a[data-key]');if(!a)return;
+      if(a.dataset.key==='comments'){e.preventDefault();openComments();mark('comments');}
+    });
+    return true;
+  }
+  function mark(key){
+    document.querySelectorAll('#cj-shell a[data-key]').forEach(function(a){
+      var on=a.dataset.key===key;a.classList.toggle('active',on);
+      if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+  }
+  function buildDash(){
+    var main=document.querySelector('#nc-root main');if(!main)return false;
+    if(document.getElementById('cj-dash'))return true;
+    dash=document.createElement('section');dash.id='cj-dash';dash.setAttribute('aria-label','仪表盘');
+    dash.innerHTML='<h1>仪表盘</h1><div class="sub">先看访客，再处理待办与评论，然后写东西</div>'
+      +'<div class="grid">'
+      +'<div class="card"><div class="num" id="cj-n-posts">–</div><div class="lab">文章</div></div>'
+      +'<div class="card"><div class="num" id="cj-n-draft">–</div><div class="lab">草稿</div></div>'
+      +'<div class="card"><div class="num" id="cj-n-words">–</div><div class="lab">总字数</div></div>'
+      +'<div class="card"><div class="num" id="cj-n-pv">–</div><div class="lab">今日浏览 PV</div></div></div>'
+      +'<section class="panel" id="cj-dash-stats" aria-label="访客统计" style="margin-bottom:16px"><h2>访客统计<span class="sp"></span>'
+      +'<button type="button" id="cj-stats-refresh">刷新数据</button>'
+      +'<a href="/chunjiangjin-preview/admin/stats/" target="_blank" rel="noopener">独立打开</a></h2>'
+      +'<iframe id="cj-stats-frame" title="访客统计台" src="about:blank" loading="lazy"></iframe></section>'
+      +'<div class="cols2" style="margin-top:0"><div class="panel"><h2>待办清单</h2><div id="cj-todo"><div class="empty">检查中…</div></div></div>'
+      +'<div class="panel"><h2>最近评论<a href="#cj/comments" id="cj-cmt-all">评论审核</a></h2><div id="cj-comments-list"><div class="empty">加载中…</div></div></div></div>'
+      +'<div class="cols2"><div class="panel"><h2>草稿箱<a href="#collections/posts">全部文章</a></h2><div id="cj-drafts"><div class="empty">加载中…</div></div>'
+      +'<h2 style="margin-top:16px">最近文章</h2><div id="cj-recent"><div class="empty">加载中…</div></div></div>'
+      +'<div class="panel"><h2>快捷发文</h2><div class="quick">'
+      +'<a class="primary" href="#collections/posts/new">新建文章</a>'
+      +'<a href="#collections/life/new">新建随笔</a>'
+      +'<a href="#media">媒体库</a></div>'
+      +'<label for="cj-quick-text" style="font-size:13px;color:var(--muted);font-weight:600">一句话碎碎念（直接发布）</label>'
+      +'<textarea id="cj-quick-text" placeholder="今天学到了什么？写一句就发，不用进编辑器"></textarea>'
+      +'<div class="quickrow"><button type="button" id="cj-quick-send">发布碎碎念</button><span id="cj-quick-msg"></span></div></div></div>'
+      +'<div class="panel" style="margin-top:16px"><h2>系统状态<button type="button" id="cj-sys-refresh" style="border:none;background:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;min-height:44px">重新检测</button></h2>'
+      +'<div id="cj-sys"><div class="empty">检测中…</div></div></div>'
+      +'<div class="foot"><a href="/chunjiangjin-preview/privacy/" target="_blank" rel="noopener">隐私说明</a>'
+      +'<a href="https://github.com/chun-jiang-jin/chunjiangjin-blog" target="_blank" rel="noopener">GitHub 源码</a>'
+      +'<span>发文流程：后台发布 → GitHub Pages 构建 → 旧机约 2 分钟同步正式站</span></div>';
+    main.appendChild(dash);
+    loadDash();
+    return true;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function token(){try{return (JSON.parse(localStorage.getItem('decap-cms-user')||'{}')||{}).token||'';}catch(e){return '';}}
+  function loadDash(){
+    fetch('/chunjiangjin-preview/admin/meta.json').then(function(r){return r.json()}).then(function(d){
+      var posts=d.posts||[];metaCache=posts;
+      var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};
+      set('cj-n-posts',posts.length);
+      var drafts=posts.filter(function(p){return p.draft});
+      set('cj-n-draft',drafts.length);
+      set('cj-n-words',posts.reduce(function(a,p){return a+(p.words||0)},0).toLocaleString());
+      var sorted=posts.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+      var box=document.getElementById('cj-recent');
+      if(box)box.innerHTML=sorted.slice(0,5).map(function(p){
+        return '<div class="row"><a href="#collections/posts/entries/'+p.slug+'">'+esc(p.title)+'</a><span>'
+          +(p.draft?'草稿 · ':'')+(p.date||'')+'</span></div>'}).join('')||'<div class="empty">还没有文章</div>';
+      var dbox=document.getElementById('cj-drafts');
+      if(dbox)dbox.innerHTML=drafts.length?drafts.map(function(p){
+        return '<div class="row"><a href="#collections/posts/entries/'+p.slug+'">'+esc(p.title)+'</a><span>'
+          +p.words+' 字 · 继续写</span></div>'}).join('')
+        :'<div class="empty">没有草稿，写一半的文章打开「草稿」开关就会出现在这里。</div>';
+      /* 待办:从真实数据推导,不编假任务 */
+      var todos=[];
+      drafts.forEach(function(p){todos.push({t:'草稿未发布：'+p.title,href:'#collections/posts/entries/'+p.slug,tag:'草稿'});});
+      posts.forEach(function(p){
+        if(!p.cover)todos.push({t:'缺封面：'+p.title,href:'#collections/posts/entries/'+p.slug,tag:'封面'});
+        if(!p.description)todos.push({t:'缺摘要：'+p.title,href:'#collections/posts/entries/'+p.slug,tag:'摘要'});
+        if(!p.tags||p.tags.length<3)todos.push({t:'标签不足 3 个：'+p.title,href:'#collections/posts/entries/'+p.slug,tag:'标签'});
+      });
+      var cats=['Web 安全','PWN','Reverse 逆向','Crypto 密码','Misc 杂项','生活随笔','学习记录','比赛记录'];
+      var have={};posts.forEach(function(p){(p.categories||[]).forEach(function(c){have[c]=1})});
+      var emptyCats=cats.filter(function(c){return !have[c]});
+      if(emptyCats.length)todos.push({t:'空分类待补：'+emptyCats.join('、'),href:'#collections/posts/new',tag:'分类'});
+      if(sorted.length&&sorted[0].date){
+        var days=Math.floor((Date.now()-new Date(sorted[0].date+'T00:00:00'))/86400000);
+        if(days>=7)todos.push({t:'已经 '+days+' 天没发新文章了',href:'#collections/posts/new',tag:'更新'});
+      }
+      var tbox=document.getElementById('cj-todo');
+      if(tbox)tbox.innerHTML=todos.length?todos.slice(0,8).map(function(x){
+        return '<div class="todo"><i class="dot"></i><a href="'+x.href+'">'+esc(x.t)+'</a><span>'+x.tag+'</span></div>'}).join('')
+        +(todos.length>8?'<div class="empty">还有 '+(todos.length-8)+' 项，处理完上面再看</div>':'')
+        :'<div class="todo ok"><i class="dot"></i>都处理完了，没有待办</div>';
+    }).catch(function(){
+      var tbox=document.getElementById('cj-todo');
+      if(tbox)tbox.innerHTML='<div class="empty">文章数据没拉到，刷新重试</div>';
+    });
+    loadTrend();loadComments();loadSys();bindQuick();
+  }
+  function loadTrend(){
+    var tk=token();
+    var done=function(d){
+      var e=document.getElementById('cj-n-pv');if(e)e.textContent=(d.todayPv!=null?d.todayPv:d.pv);
+      var trend=(d.trend||[]).slice(-14),box=document.getElementById('cj-trend'),kv=document.getElementById('cj-trend-kv');
+      if(!box)return;
+      if(!trend.length){box.innerHTML='<div class="empty">趋势数据需登录后查看</div>';}
+      else{
+        var max=Math.max.apply(null,trend.map(function(t){return t.pv}).concat([1]));
+        box.innerHTML=trend.map(function(t,i){
+          return '<div class="bar'+(i===trend.length-1?' today':'')+'" title="'+t.day+' PV '+t.pv+' UV '+t.uv+'"><i style="height:'
+            +Math.max(3,Math.round(t.pv/max*72))+'px"></i><span>'+String(t.day).slice(5)+'</span></div>'}).join('');
+      }
+      if(kv)kv.innerHTML='<div class="kv"><span>今日访客 UV</span><b>'+(d.todayUv!=null?d.todayUv:'–')+'</b></div>'
+        +'<div class="kv"><span>近30分钟访客 / 浏览</span><b>'+((d.realtime||{}).uv30||0)+' / '+((d.realtime||{}).pv30||0)+'</b></div>'
+        +'<div class="kv"><span>累计 UV / PV</span><b>'+(d.uv||0)+' / '+(d.pv||0)+'</b></div>'
+        +((d.topPages&&d.topPages[0])?'<div class="kv"><span>最热门页面</span><b>'+esc(d.topPages[0].name)+'（'+d.topPages[0].count+'）</b></div>':'');
+    };
+    if(tk){
+      fetch('https://chunjiangjin.us.ci/api/stats',{headers:{Authorization:'Bearer '+tk}})
+        .then(function(r){if(!r.ok)throw 0;return r.json()}).then(done)
+        .catch(function(){fetch('https://chunjiangjin.us.ci/api/stats?public=1').then(function(r){return r.json()}).then(done).catch(function(){});});
+    }else{
+      fetch('https://chunjiangjin.us.ci/api/stats?public=1').then(function(r){return r.json()}).then(done).catch(function(){});
+    }
+  }
+  function loadComments(){
+    var box=document.getElementById('cj-comments-list');if(!box)return;
+    fetch('https://chunjiangjin.us.ci/api/artalk/api/v2/stats/latest_comments?site_name='+encodeURIComponent('春将近的小窝')+'&limit=10')
+      .then(function(r){return r.json()}).then(function(res){var list=((res&&res.data)||[]).filter(function(c){return !c.is_pending}).slice(0,5);
+        if(!Array.isArray(list)||!list.length){box.innerHTML='<div class="empty">还没有评论。有人留言后会出现在这里，垃圾评论自动进审核台。</div>';return;}
+        box.innerHTML=list.map(function(c){
+          var txt=String(c.content_marked||c.content||'').replace(/<[^>]+>/g,'').trim();
+          var when=c.date?new Date(c.date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+          return '<div class="cmt"><b>'+esc(c.nick||'访客')+'</b><span class="when">'+when+'</span>'
+            +'<p>'+esc(txt.slice(0,120))+(txt.length>120?'…':'')+'</p>'
+            +(c.page_url?'<a href="'+esc(c.page_url)+'" target="_blank" rel="noopener">查看原文</a>':'')+'</div>';
+        }).join('');
+      }).catch(function(){box.innerHTML='<div class="empty">评论接口没拉到，稍后刷新</div>';});
+  }
+  function probe(name,url,opts){
+    var t0=performance.now();
+    return fetch(url,Object.assign({cache:'no-store'},opts||{})).then(function(r){
+      return {name:name,ok:r.ok||r.type==='opaque'||r.status===302,ms:Math.round(performance.now()-t0),code:r.status};
+    }).catch(function(){return {name:name,ok:false,ms:Math.round(performance.now()-t0),code:0};});
+  }
+  function loadSys(){
+    var box=document.getElementById('cj-sys');if(!box)return;
+    box.innerHTML='<div class="empty">检测中…</div>';
+    Promise.all([
+      probe('主站首页（旧机）','/'),
+      probe('访客统计接口','https://chunjiangjin.us.ci/api/stats?public=1'),
+      probe('评论接口','https://chunjiangjin.us.ci/api/artalk/api/v2/version'),
+      probe('后台登录入口','/auth?provider=github',{redirect:'manual'}),
+      probe('GitHub Pages 镜像','https://chun-jiang-jin.github.io/',{mode:'no-cors'})
+    ]).then(function(rs){
+      box.innerHTML=rs.map(function(r){
+        return '<div class="sys"><i class="dot '+(r.ok?'ok':'bad')+'"></i>'+r.name
+          +'<span>'+(r.ok?'正常':'异常')+(r.code?' · '+r.code:'')+' · '+r.ms+'ms</span></div>'}).join('')
+        +'<div class="empty">检测于 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+'，源站异常时访客会自动切到 Pages 镜像</div>';
+    });
+  }
+  function bindQuick(){
+    var btn=document.getElementById('cj-quick-send');if(!btn||btn.dataset.bound)return;btn.dataset.bound='1';
+    var all=document.getElementById('cj-cmt-all');
+    if(all)all.addEventListener('click',function(e){e.preventDefault();openComments();mark('comments');});
+    var srf=document.getElementById('cj-stats-refresh');
+    if(srf)srf.addEventListener('click',function(){loadStatsFrame(true);});
+    var rf=document.getElementById('cj-sys-refresh');
+    if(rf)rf.addEventListener('click',loadSys);
+    btn.addEventListener('click',function(){
+      var ta=document.getElementById('cj-quick-text'),msg=document.getElementById('cj-quick-msg');
+      var text=(ta.value||'').trim();
+      if(!text){msg.textContent='先写一句再发';ta.focus();return;}
+      var tk=token();
+      if(!tk){msg.textContent='登录态失效，重新登录后台再发';return;}
+      if(!confirm('发布这条碎碎念？\n\n'+text))return;
+      btn.disabled=true;msg.textContent='发布中…';
+      var api='https://api.github.com/repos/chun-jiang-jin/chunjiangjin-blog/contents/source/dynamic/index.md';
+      var head={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+      fetch(api+'?ref=main',{headers:head}).then(function(r){if(!r.ok)throw new Error('读取失败 '+r.status);return r.json();})
+      .then(function(f){
+        var raw=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));
+        var now=new Date(),pad=function(n){return String(n).padStart(2,'0')};
+        var stamp=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes());
+        var entry='\n## '+stamp+'\n\n'+text+'\n';
+        var idx=raw.indexOf('\n---',3);
+        var next=idx>-1?raw.slice(0,idx+4)+'\n'+entry+raw.slice(idx+4):raw+entry;
+        return fetch(api,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},head),
+          body:JSON.stringify({message:'post: 碎碎念 '+stamp,content:btoa(unescape(encodeURIComponent(next))),sha:f.sha,branch:'main'})});
+      }).then(function(r){
+        if(!r.ok)throw new Error('提交失败 '+r.status);
+        ta.value='';msg.textContent='已发布，约 2 分钟后正式站更新';
+        if(window.cjToast)window.cjToast(msg.textContent);
+      }).catch(function(e){msg.textContent='没发出去：'+e.message+'，可去碎碎念编辑页手动发';
+        if(window.cjToast)window.cjToast(msg.textContent);})
+      .then(function(){btn.disabled=false;});
+    });
+  }
+  /* v99 统计在仪表盘:导航「统计」直达仪表盘统计区,不再开独立面板 */
+  function loadStatsFrame(force){
+    var f=document.getElementById('cj-stats-frame');if(!f)return;
+    if(force||f.getAttribute('src')==='about:blank')f.src='/chunjiangjin-preview/admin/stats/?embed=1'+(force?'&t='+Date.now():'');
+    if(f.dataset.bound)return;f.dataset.bound='1';
+    var fit=function(){try{var d=f.contentDocument;if(d&&d.documentElement)
+      f.style.height=Math.max(560,d.documentElement.scrollHeight+8)+'px';}catch(e){}};
+    f.addEventListener('load',function(){fit();setTimeout(fit,600);setTimeout(fit,1800);});
+    /* v108 去 2.5s 轮询:load 后三次拟合 + 窗口 resize 拟合 */
+    addEventListener('resize',function(){if(dash&&dash.classList.contains('open'))fit();},{passive:true});
+  }
+  function gotoStats(){
+    if(location.hash!=='#cj/dashboard')location.hash='#cj/dashboard';
+    sync();loadStatsFrame(false);mark('stats');
+    setTimeout(function(){var s=document.getElementById('cj-dash-stats');
+      if(s)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});},80);
+  }
+  window.__gotoDashStats=gotoStats;
+  function buildComments(){
+    if(document.getElementById('cj-comments'))return;
+    comments=document.createElement('section');comments.id='cj-comments';comments.setAttribute('aria-label','评论审核');
+    comments.innerHTML='<div id="cj-comments-bar"><b>评论审核（Artalk）</b>'
+      +'<span class="cj-comments-hint">用站长账号登录审核，违禁词评论自动待审</span>'
+      +'<a href="https://chunjiangjin.us.ci/api/artalk/" target="_blank" rel="noopener">独立打开</a>'
+      +'<button type="button" id="cj-comments-reload">刷新审核台</button>'
+      +'<button type="button" class="primary" id="cj-comments-close">返回后台</button></div>'
+      +'<iframe id="cj-comments-frame" title="评论审核" src="about:blank"></iframe>';
+    document.body.appendChild(comments);
+    document.getElementById('cj-comments-close').addEventListener('click',closeComments);
+    document.getElementById('cj-comments-reload').addEventListener('click',function(){var f=document.getElementById('cj-comments-frame');f.src='/api/artalk/?_='+Date.now();});
+  }
+  function openComments(){
+    buildComments();
+    var f=document.getElementById('cj-comments-frame');
+    if(f.getAttribute('src')==='about:blank')f.src='/api/artalk/';
+    comments.classList.add('open');
+  }
+  function closeComments(){if(comments)comments.classList.remove('open');if(location.hash==='#cj/comments')location.hash='#cj/dashboard';sync();}
+  addEventListener('keydown',function(e){if(e.key==='Escape')closeComments();});
+  function sync(){
+    buildShell();buildDash();
+    var h=location.hash||'';
+    var isDash=h==='#cj/dashboard'||h===''||h==='#/'||h==='#';
+    document.body.classList.toggle('cj-dash-on',isDash);
+    if(dash)dash.classList.toggle('open',isDash);
+    if(isDash){mark('dash');loadStatsFrame(false);return;}
+    if(h==='#cj/stats'){gotoStats();return;}
+    if(h.indexOf('#collections/posts')===0)mark('posts');
+    else if(h.indexOf('#collections/life')===0)mark('life');
+    else if(h.indexOf('#collections/pages')===0)mark('pages');
+    else if(h.indexOf('#media')===0)mark('media');
+  }
+  /* v108 轮询改观察器:壳与仪表盘建好即断开,之后只靠 hashchange 同步 */
+  sync();
+  if(!(document.getElementById('cj-shell')&&document.getElementById('cj-dash'))){
+    var mo=new MutationObserver(function(){
+      sync();
+      if(document.getElementById('cj-shell')&&document.getElementById('cj-dash'))mo.disconnect();
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
+  }
+  addEventListener('hashchange',function(){setTimeout(sync,60);});
+})();
+</script>
+<!-- v87 后台交互层:参考 Ghost(状态反馈/预览优先)、Halo(Ctrl+K 全局搜索)、Decap 移动端优化。
+     命令面板+Toast+未保存指示+路由过渡+快捷键,PC/移动同套,尊重 reduced-motion。 -->
+<style>
+#cj-shell button.cj-kbd-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:none;border-radius:999px;background:rgba(255,255,255,.55);box-shadow:var(--sh-1);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;width:100%;text-align:left}
+#cj-shell button.cj-kbd-btn kbd{margin-left:auto;font-family:inherit;font-size:11px;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 7px;box-shadow:inset 0 -1px 0 rgba(31,64,104,.2)}
+#nc-root button:active,#cj-shell a:active,#admin-tools a:active,#cj-dash .quick a:active{transform:scale(.97)}
+#nc-root button,#cj-shell a{transition:transform .12s ease,background .2s ease}
+@keyframes cj-route-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#nc-root main.cj-route-in{animation:cj-route-in .32s ease both}
+@keyframes cj-row-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#nc-root [class*="ListCard"]{animation:cj-row-in .3s ease both}
+#nc-root [class*="ListCard"]:nth-child(2){animation-delay:.04s}
+#nc-root [class*="ListCard"]:nth-child(3){animation-delay:.08s}
+#nc-root [class*="ListCard"]:nth-child(4){animation-delay:.12s}
+#nc-root [class*="ListCard"]:nth-child(5){animation-delay:.16s}
+#nc-root [class*="ListCard"]:nth-child(n+6){animation-delay:.2s}
+#cj-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:20000;max-width:min(92vw,480px);padding:12px 22px;border-radius:999px;background:rgba(31,42,55,.92);color:#fff;font-size:14px;font-weight:600;box-shadow:var(--sh-2);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;text-align:center}
+#cj-toast.show{opacity:1;transform:translate(-50%,0)}
+#cj-palette{position:fixed;inset:0;z-index:19000;display:none;align-items:flex-start;justify-content:center;background:rgba(31,64,104,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#cj-palette.open{display:flex}
+#cj-palette .box{width:min(560px,calc(100vw - 24px));margin-top:12vh;background:rgba(255,255,255,.88);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-radius:24px;box-shadow:var(--sh-2);overflow:hidden;animation:cj-route-in .22s ease both}
+#cj-palette input{width:100%;min-height:56px;padding:0 22px;border:none;background:transparent;font-size:16px;color:var(--ink);outline:none}
+#cj-palette .list{max-height:46vh;overflow-y:auto;padding:6px}
+#cj-palette .item{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px;border-radius:16px;cursor:pointer;font-size:15px;color:var(--ink)}
+#cj-palette .item small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+#cj-palette .item.sel{background:rgba(47,127,208,.14)}
+#cj-palette .item .tag{flex:none;font-size:11px;font-weight:700;color:var(--accent);background:rgba(47,127,208,.12);border-radius:999px;padding:2px 10px}
+#cj-palette .none{padding:18px;color:var(--muted);font-size:14px;text-align:center}
+#cj-palette .foot{padding:10px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:768px){
+  #cj-shell button.cj-kbd-btn{width:auto;white-space:nowrap}
+  #cj-shell button.cj-kbd-btn kbd{display:none}
+  #cj-palette{align-items:flex-end}
+  #cj-palette .box{width:100vw;margin-top:0;border-radius:24px 24px 0 0}
+  #cj-palette .list{max-height:56vh}
+  #cj-palette .foot{display:none}
+  #cj-toast{bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){
+  #nc-root main.cj-route-in,#nc-root [class*="ListCard"],#cj-palette .box{animation:none!important}
+  #cj-toast{transition:none}
+}
+</style>
+<script>
+(function(){
+  var toastEl=document.createElement('div');toastEl.id='cj-toast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');
+  document.body.appendChild(toastEl);
+  var toastTimer=null;
+  window.cjToast=function(msg){
+    toastEl.textContent=msg;toastEl.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2600);
+  };
+  /* 命令面板:动作 + 文章(meta.json),方向键/回车/Esc,移动端底部抽屉 */
+  var ACTIONS=[
+    {t:'仪表盘',tag:'前往',hint:'g d',go:function(){location.hash='#cj/dashboard';}},
+    {t:'文章列表',tag:'前往',hint:'g p',go:function(){location.hash='#collections/posts';}},
+    {t:'生活随笔',tag:'前往',hint:'g l',go:function(){location.hash='#collections/life';}},
+    {t:'页面',tag:'前往',hint:'',go:function(){location.hash='#collections/pages';}},
+    {t:'媒体库',tag:'前往',hint:'g m',go:function(){location.hash='#media';}},
+    {t:'访客统计',tag:'前往',hint:'g s',go:function(){if(window.__gotoDashStats)window.__gotoDashStats();}},
+    {t:'新建文章',tag:'新建',hint:'n',go:function(){location.hash='#collections/posts/new';}},
+    {t:'新建生活随笔',tag:'新建',hint:'',go:function(){location.hash='#collections/life/new';}},
+    {t:'发碎碎念',tag:'新建',hint:'',go:function(){location.hash='#collections/pages/entries/dynamic';}},
+    {t:'查看站点',tag:'前往',hint:'',go:function(){window.open('/','_blank','noopener');}}
+  ];
+  var posts=[];
+  if(window.fetch)fetch('/chunjiangjin-preview/admin/meta.json').then(function(r){return r.json();}).then(function(d){
+    posts=(d.posts||[]).map(function(p){
+      return {t:p.title,tag:p.draft?'草稿':'文章',hint:(p.categories&&p.categories[0])||p.date||'',
+        kw:(p.title+' '+((p.tags||[]).join(' '))+' '+((p.categories||[]).join(' '))).toLowerCase(),
+        go:function(){location.hash='#collections/posts/entries/'+p.slug;}};
+    });
+  }).catch(function(){});
+  var pal=document.createElement('div');pal.id='cj-palette';pal.setAttribute('role','dialog');pal.setAttribute('aria-label','命令面板');
+  pal.innerHTML='<div class="box"><input type="search" placeholder="搜文章，或输入动作：新建 / 统计 / 仪表盘" aria-label="命令搜索">'
+    +'<div class="list" role="listbox"></div>'
+    +'<div class="foot">↑↓ 选择 · 回车打开 · Esc 关闭 · 快捷键：n 新建文章，g 后按 d/p/l/m/s 跳转，? 看说明</div></div>';
+  document.body.appendChild(pal);
+  var input=pal.querySelector('input'),list=pal.querySelector('.list'),items=[],sel=0,lastFocus=null;
+  function render(){
+    var q=input.value.trim().toLowerCase();
+    items=ACTIONS.concat(posts).filter(function(a){
+      return !q||a.t.toLowerCase().indexOf(q)>-1||(a.kw&&a.kw.indexOf(q)>-1);
+    }).slice(0,12);
+    if(sel>=items.length)sel=Math.max(0,items.length-1);
+    var esc=function(x){return String(x==null?'':x).replace(/[&<>\"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+    list.innerHTML=items.length?items.map(function(a,i){
+      return '<div class="item'+(i===sel?' sel':'')+'" role="option" data-i="'+i+'"><span class="tag">'+esc(a.tag)+'</span><span>'
+        +esc(a.t)+'</span><small>'+esc(a.hint||'')+'</small></div>';
+    }).join(''):'<div class="none">没找到，换个关键词试试</div>';
+    list.querySelectorAll('.item').forEach(function(el){
+      el.addEventListener('click',function(){pick(+el.dataset.i);});
+      el.addEventListener('mousemove',function(){if(sel!==+el.dataset.i){sel=+el.dataset.i;render();}});
+    });
+  }
+  function pick(i){var a=items[i];if(!a)return;closePal();a.go();}
+  function openPal(){lastFocus=document.activeElement;pal.classList.add('open');input.value='';sel=0;render();setTimeout(function(){input.focus();},30);}
+  function closePal(){pal.classList.remove('open');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+  window.__openAdminPalette=openPal;
+  pal.addEventListener('click',function(e){if(e.target===pal)closePal();});
+  input.addEventListener('input',function(){sel=0;render();});
+  input.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(items.length-1,sel+1);render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);render();}
+    else if(e.key==='Enter'){e.preventDefault();pick(sel);}
+    else if(e.key==='Escape'){closePal();}
+  });
+  /* 左栏/移动顶栏注入搜索入口:v108 轮询改观察器,壳出现注入一次即断开 */
+  function injectBtn(){
+    var shell=document.getElementById('cj-shell');
+    if(!shell||document.getElementById('cj-kbd-btn'))return !!shell;
+    var b=document.createElement('button');b.type='button';b.id='cj-kbd-btn';b.className='cj-kbd-btn';
+    b.innerHTML='搜索 / 跳转<kbd>Ctrl K</kbd>';
+    b.addEventListener('click',openPal);
+    var spacer=shell.querySelector('.spacer');
+    if(spacer)shell.insertBefore(b,spacer);else shell.appendChild(b);
+    return true;
+  }
+  if(!injectBtn()){
+    var injectMo=new MutationObserver(function(){if(injectBtn())injectMo.disconnect();});
+    injectMo.observe(document.body,{childList:true,subtree:true});
+  }
+  /* 快捷键(输入框内不触发,Ctrl+K 除外) */
+  var gPending=0;
+  function typing(e){var t=e.target;return t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);}
+  addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.contains('open')?closePal():openPal();return;}
+    if(typing(e)||pal.classList.contains('open'))return;
+    if(e.key==='Escape'){return;}
+    var now=Date.now();
+    if(gPending&&now-gPending<900){
+      var map={d:'#cj/dashboard',p:'#collections/posts',l:'#collections/life',m:'#media'};
+      if(map[e.key]){location.hash=map[e.key];gPending=0;return;}
+      if(e.key==='s'){if(window.__gotoDashStats)window.__gotoDashStats();gPending=0;return;}
+    }
+    if(e.key==='g'){gPending=now;return;}
+    gPending=0;
+    if(e.key==='n'){location.hash='#collections/posts/new';}
+    else if(e.key==='/'){e.preventDefault();var s=document.getElementById('admin-search');if(s)s.focus();else openPal();}
+    else if(e.key==='?'){window.cjToast('Ctrl+K 搜索跳转 · n 新建文章 · g+d/p/l/m/s 跳转 · / 搜列表');}
+  });
+  /* v108 路由过渡统一由 v89 方向性动画承担,此处不再叠加 cj-route-in;
+     未保存状态只记自有标记,保存成功由 Decap postSave 官方事件清除并 Toast,
+     不再嗅探按钮文字/通知 DOM(Decap 原生通知保留) */
+  window.__cjDirty=false;
+  document.addEventListener('input',function(){
+    if(location.hash.indexOf('/entries/')>-1||/\/new(\/|$)/.test(location.hash))window.__cjDirty=true;
+  },true);
+})();
+</script>
+<!-- v89 切换动画重构(小陈:每切换一个地方就直接跟过去,之前页面直接切,动画动效保证):
+     参考 WordPress 7 admin view transitions / Ghost 滑动指示器。
+     1) 导航蓝胶囊改为 FLIP 指示器:点哪滑到哪(PC 上下滑/移动左右滑),不等页面加载;
+     2) 内容按导航顺序方向滑入:往后切从右进、往前切从左进,编辑页缩放进入,返回列表反向;
+     3) 统计/评论面板从右滑入;旧页面不残留、不延迟,280ms 内完成;reduced-motion 全关。 -->
+<style>
+#cj-shell{position:relative}
+#cj-shell a[data-key]{position:relative;z-index:1;transition:color .25s ease}
+#cj-shell a.active{background:transparent!important;box-shadow:none!important;color:#fff!important}
+#cj-indicator{position:absolute;z-index:0;border-radius:999px;background:var(--accent);box-shadow:var(--sh-btn);opacity:0;pointer-events:none;
+  transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+#cj-indicator.noanim{transition:none}
+#nc-root main.cj-route-in{animation:none}
+@keyframes cj-slide-fwd{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes cj-slide-back{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes cj-zoom-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+#nc-root main.cj-slide-fwd{animation:cj-slide-fwd .3s cubic-bezier(.22,1,.36,1) both}
+#nc-root main.cj-slide-back{animation:cj-slide-back .3s cubic-bezier(.22,1,.36,1) both}
+#nc-root main.cj-zoom-in{animation:cj-zoom-in .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes cj-panel-in{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+#admin-stats-panel.open,#cj-comments.open{animation:cj-panel-in .32s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){
+  #cj-indicator{transition:none}
+  #nc-root main.cj-slide-fwd,#nc-root main.cj-slide-back,#nc-root main.cj-zoom-in,
+  #admin-stats-panel.open,#cj-comments.open{animation:none!important}
+}
+</style>
+<script>
+(function(){
+  var ORDER=['dash','posts','life','pages','media','stats','comments'];
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function keyOf(h){
+    h=h||'';
+    if(h==='#cj/dashboard'||h===''||h==='#/'||h==='#')return 'dash';
+    if(h.indexOf('#collections/posts')===0)return 'posts';
+    if(h.indexOf('#collections/life')===0)return 'life';
+    if(h.indexOf('#collections/pages')===0)return 'pages';
+    if(h.indexOf('#media')===0)return 'media';
+    return null;
+  }
+  /* —— 指示器:跟随点击/路由滑动 —— */
+  var indicator=null,curKey=null;
+  function ensureIndicator(){
+    var shell=document.getElementById('cj-shell');
+    if(!shell)return null;
+    if(!indicator||indicator.parentNode!==shell){
+      indicator=document.createElement('span');indicator.id='cj-indicator';indicator.setAttribute('aria-hidden','true');
+      shell.insertBefore(indicator,shell.firstChild);
+      curKey=null;
+    }
+    return shell;
+  }
+  function moveTo(a,animate){
+    var shell=ensureIndicator();if(!shell||!a)return;
+    if(!animate||reduced)indicator.classList.add('noanim');else indicator.classList.remove('noanim');
+    indicator.style.width=a.offsetWidth+'px';
+    indicator.style.height=a.offsetHeight+'px';
+    indicator.style.transform='translate('+a.offsetLeft+'px,'+a.offsetTop+'px)';
+    indicator.style.left='0';indicator.style.top='0';indicator.style.opacity='1';
+    if(!animate||reduced)requestAnimationFrame(function(){indicator.classList.remove('noanim');});
+    /* 移动端横滚:把当前项滚进视野 */
+    if(matchMedia('(max-width:768px)').matches&&a.scrollIntoView)
+      a.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest',inline:'center'});
+  }
+  function syncIndicator(animate){
+    var shell=ensureIndicator();if(!shell)return;
+    var a=shell.querySelector('a.active[data-key]')||shell.querySelector('a[data-key="'+keyOf(location.hash)+'"]');
+    if(!a)return;
+    var k=a.dataset.key;
+    if(k===curKey&&animate)return;
+    moveTo(a,animate&&curKey!==null);
+    curKey=k;
+  }
+  /* 点击立刻跟过去,不等 Decap 路由/数据 */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('#cj-shell a[data-key]'):null;
+    if(!a)return;
+    curKey=a.dataset.key;moveTo(a,true);
+  },true);
+  /* v108 永久轮询退役:点击/hashchange/resize 已覆盖滑动时机,首帧等壳建好后定位一次 */
+  if(document.getElementById('cj-shell'))syncIndicator(false);
+  else{
+    var indMo=new MutationObserver(function(){
+      if(document.getElementById('cj-shell')){indMo.disconnect();syncIndicator(false);}
+    });
+    indMo.observe(document.body,{childList:true,subtree:true});
+  }
+  addEventListener('load',function(){curKey=null;syncIndicator(false);});
+  addEventListener('resize',function(){curKey=null;syncIndicator(false);},{passive:true});
+  /* —— 内容方向性过渡:旧页直接切走,新页带方向进来 —— */
+  var prevKey=keyOf(location.hash),prevHash=location.hash;
+  addEventListener('hashchange',function(){
+    var h=location.hash,nextKey=keyOf(h);
+    var main=document.querySelector('#nc-root main');
+    if(main&&!reduced){
+      var cls;
+      var toEdit=/\/entries\/|\/new(\/|$)/.test(h);
+      var fromEdit=/\/entries\/|\/new(\/|$)/.test(prevHash);
+      if(toEdit&&!fromEdit)cls='cj-zoom-in';
+      else if(fromEdit&&!toEdit)cls='cj-slide-back';
+      else if(prevKey&&nextKey&&ORDER.indexOf(nextKey)<ORDER.indexOf(prevKey))cls='cj-slide-back';
+      else cls='cj-slide-fwd';
+      main.classList.remove('cj-route-in','cj-slide-fwd','cj-slide-back','cj-zoom-in');
+      void main.offsetWidth;
+      main.classList.add(cls);
+      setTimeout(function(){main.classList.remove(cls);},360);
+    }
+    prevKey=nextKey||prevKey;prevHash=h;
+    setTimeout(function(){syncIndicator(true);},80);
+  });
+})();
+</script>
+<style>/* v100 白天正常白去白雾 */
+html[data-admin-theme="light"] #admin-bg.ready{opacity:.9;filter:none}
+html[data-admin-theme="light"] #nc-root header,
+html[data-admin-theme="light"] #nc-root [class*="CollectionTopContainer"],
+html[data-admin-theme="light"] #nc-root [class*="ListContainer"],
+html[data-admin-theme="light"] #nc-root [class*="GridCard"],
+html[data-admin-theme="light"] #admin-tools,
+html[data-admin-theme="light"] #cj-dash h1,
+html[data-admin-theme="light"] #cj-dash .sub,
+html[data-admin-theme="light"] #cj-dash .grid,
+html[data-admin-theme="light"] #cj-dash .cols .card,
+html[data-admin-theme="light"] #cj-dash .panel{
+ background:#ffffff !important;background-color:#ffffff !important;
+ backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+@media(max-width:768px){html[data-admin-theme="light"] #admin-bg.ready{opacity:.85}}
+</style>
+<script>/* v101 后台逻辑层:Esc关最上层(命令面板>统计/评论面板)、未保存离开提醒、路由切换焦点回主区。PC+移动 */
+(function(){
+ document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var pal=document.querySelector('#cj-palette.open');/* v108 修正旧选择器 #cj-cmdk(从不存在) */
+  if(pal){pal.classList.remove('open');e.preventDefault();return;}
+ });
+ window.addEventListener('beforeunload',function(e){
+  if(window.__cjDirty){e.preventDefault();e.returnValue='';}/* v108 读自有状态,不再全文嗅探 DOM 文本 */
+ });
+ var lastHash=location.hash;
+ window.addEventListener('hashchange',function(){
+  if(location.hash===lastHash)return;lastHash=location.hash;
+  var main=document.querySelector('#nc-root main,#cj-dash');
+  if(main){main.setAttribute('tabindex','-1');}
+ });
+})();
+</script>
+<style>/* v103 后台对比度:白字蓝按钮4.14:1→主蓝加深#1c6cb8达5.4:1;昼夜底字成对,PC+移动 */
+:root{--accent:#1c6cb8}
+html[data-admin-theme="light"] body{color:#16283c}
+html[data-admin-theme="light"] #nc-root{color:#16283c!important}
+html[data-admin-theme="dark"] #nc-root header,html[data-admin-theme="dark"] #cj-dash .panel,
+html[data-admin-theme="dark"] #cj-dash .cols .card,html[data-admin-theme="dark"] #admin-tools{
+ background:#122034!important;background-color:#122034!important;color:#e8eff8!important}
+html[data-admin-theme="dark"] #cj-shell a,html[data-admin-theme="dark"] #cj-dash{color:#e8eff8}
+</style>
+<style>/* v104 后台昼夜令牌一处定版:与主站同值,正向 light/dark 选择器,PC+移动。
+   改昼夜只改这两块;应用层只用 var()。取值=v103 有效值原样收口。 */
+html[data-admin-theme="light"]{color-scheme:light;
+ --cj-admin-surface:#ffffff;--cj-admin-ink:#16283c;--cj-admin-accent:#1c6cb8;
+ --cj-admin-bg-opacity:.9;--cj-admin-bg-filter:none}
+html[data-admin-theme="dark"]{color-scheme:dark;
+ --cj-admin-surface:#122034;--cj-admin-ink:#e8eff8;--cj-admin-accent:#1c6cb8;
+ --cj-admin-bg-opacity:.34;--cj-admin-bg-filter:saturate(.78) brightness(.8)}
+@media(max-width:768px){html[data-admin-theme="light"]{--cj-admin-bg-opacity:.85}
+ html[data-admin-theme="dark"]{--cj-admin-bg-opacity:.30}}
+:root{--accent:var(--cj-admin-accent)}
+body{color:var(--cj-admin-ink)}
+#nc-root{color:var(--cj-admin-ink)!important}
+#admin-bg.ready{opacity:var(--cj-admin-bg-opacity);filter:var(--cj-admin-bg-filter)}
+html[data-admin-theme="light"] #nc-root header,
+html[data-admin-theme="light"] #nc-root [class*="CollectionTopContainer"],
+html[data-admin-theme="light"] #nc-root [class*="ListContainer"],
+html[data-admin-theme="light"] #nc-root [class*="GridCard"],
+html[data-admin-theme="light"] #admin-tools,
+html[data-admin-theme="light"] #cj-dash h1,
+html[data-admin-theme="light"] #cj-dash .sub,
+html[data-admin-theme="light"] #cj-dash .grid,
+html[data-admin-theme="light"] #cj-dash .cols .card,
+html[data-admin-theme="light"] #cj-dash .panel,
+html[data-admin-theme="dark"] #nc-root header,
+html[data-admin-theme="dark"] #cj-dash .panel,
+html[data-admin-theme="dark"] #cj-dash .cols .card,
+html[data-admin-theme="dark"] #admin-tools{
+ background:var(--cj-admin-surface)!important;background-color:var(--cj-admin-surface)!important;
+ color:var(--cj-admin-ink)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-admin-theme="dark"] #cj-shell a,html[data-admin-theme="dark"] #cj-dash{color:var(--cj-admin-ink)}
+</style>
+</body>
+</html>

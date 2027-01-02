@@ -1,0 +1,151 @@
+backend:
+  name: github
+  repo: chun-jiang-jin/chunjiangjin-blog
+  branch: main
+  base_url: https://chunjiangjin.us.ci
+  auth_endpoint: auth
+  commit_messages:
+    create: "post: 新建 {{collection}}《{{slug}}》"
+    update: "post: 更新 {{collection}}《{{slug}}》"
+    delete: "post: 删除 {{collection}}《{{slug}}》"
+    uploadMedia: "media: 上传 {{path}}"
+    deleteMedia: "media: 删除 {{path}}"
+# 发布即提交源码仓 main, GitHub Actions 自动构建约 1 分钟更新正式站
+publish_mode: simple
+media_folder: "source/assets/images"
+public_folder: "/assets/images"
+locale: zh_Hans
+site_url: https://chunjiangjin.us.ci
+display_url: https://chunjiangjin.us.ci
+logo_url: /assets/images/avatar.webp
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: "source/_posts"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} · {{date}} · {{categories}}"
+    sortable_fields: [date, title]
+    editor:
+      preview: true
+    fields:
+      - {label: 标题, name: title, widget: string, hint: "可搜索的标题：比赛名 + 方向 + 关键点"}
+      - {label: 发布日期, name: date, widget: datetime, format: "YYYY-MM-DD"}
+      - {label: 更新日期, name: updated, widget: datetime, format: "YYYY-MM-DD", required: false}
+      - {label: 草稿, name: draft, widget: boolean, default: false, required: false, hint: "打开=草稿状态,后台列表可筛选;发布前记得关掉"}
+      - label: 分类
+        name: categories
+        widget: select
+        required: false
+        options:
+          - {label: "CTF 方向 · Web 安全", value: Web 安全}
+          - {label: "CTF 方向 · PWN", value: PWN}
+          - {label: "CTF 方向 · Reverse 逆向", value: Reverse 逆向}
+          - {label: "CTF 方向 · Crypto 密码", value: Crypto 密码}
+          - {label: "CTF 方向 · Misc 杂项", value: Misc 杂项}
+          - {label: "日常记录 · 生活随笔", value: 生活随笔}
+          - {label: "日常记录 · 学习记录", value: 学习记录}
+          - {label: "日常记录 · 比赛记录", value: 比赛记录}
+        hint: "一篇一个分类；成篇随笔选生活随笔，一两句短动态去碎碎念页"
+      - {label: 标签, name: tags, widget: list, required: false, hint: "3-5 个，如 CTF、Web、SQLi"}
+      - {label: 封面, name: cover, widget: image, required: false, hint: "从媒体库选现有封面池，或上传新图（16:9）"}
+      - {label: 摘要, name: description, widget: text, required: false, hint: "一两句说清这篇解决什么问题"}
+      - label: 正文
+        name: body
+        widget: markdown
+        hint: "新建文章自动带 WP 骨架（环境/入口/逻辑/坑/exp/flag/复盘），纯 Markdown 自由改；不用就全删重写"
+        default: |
+          ## 环境
+
+          - 比赛 / 平台：
+          - 题目：
+          - 附件 / 目标：
+
+          ## 入口
+
+          先观察到了什么，为什么判断突破口在这里。
+
+          ## 逻辑
+
+          原理与利用链写在一起：输入在哪、危险操作在哪、有无过滤、检查与使用是否同一东西。
+
+          ## 坑
+
+          失败尝试也写：试了什么、为什么不行、怎么定位的。
+
+          ```python
+          # exp 完整可运行
+          ```
+
+          ## flag
+
+          ```
+          flag{}
+          ```
+
+          ## 复盘
+
+          可迁移的套路：下次同类题先看什么。
+  # 生活随笔:成篇长文走文章流,轻模板不套 WP 骨架;一两句短动态去「页面-碎碎念」
+  - name: life
+    label: 生活随笔
+    label_singular: 随笔
+    folder: "source/_posts"
+    create: true
+    slug: "{{slug}}"
+    filter: {field: categories, value: 生活随笔}
+    summary: "{{title}} · {{date}} · {{categories}}"
+    sortable_fields: [date, title]
+    editor:
+      preview: true
+    fields:
+      - {label: 标题, name: title, widget: string, hint: "随笔标题,写给人看的,不用堆关键词"}
+      - {label: 发布日期, name: date, widget: datetime, format: "YYYY-MM-DD"}
+      - {label: 更新日期, name: updated, widget: datetime, format: "YYYY-MM-DD", required: false}
+      - {label: 草稿, name: draft, widget: boolean, default: false, required: false, hint: "打开=草稿状态,后台列表可筛选;发布前记得关掉"}
+      - {label: 分类, name: categories, widget: hidden, default: 生活随笔}
+      - {label: 标签, name: tags, widget: list, required: false, hint: "可不填,或 1-3 个,如 日常、假期"}
+      - {label: 封面, name: cover, widget: image, required: false, hint: "不填自动配风景封面池;想自己选就上传 16:9"}
+      - {label: 摘要, name: description, widget: text, required: false, hint: "一句话说说这篇记了什么"}
+      - label: 正文
+        name: body
+        widget: markdown
+        hint: "轻模板:直接写,分段即可;成篇随笔放这里,一两句短动态去碎碎念"
+        default: |
+          今天记一件小事。
+
+          （想到哪写到哪，写完删掉这行提示。）
+  - name: pages
+    label: 页面
+    editor:
+      preview: true
+    files:
+      # date/type/top_img 用 hidden 字段保住原 front-matter：
+      # 后台只改标题正文时，不能把 type:link/about 等页面类型丢掉
+      - label: 关于
+        name: about
+        file: "source/about/index.md"
+        fields:
+          - {label: 标题, name: title, widget: string}
+          - {label: 日期, name: date, widget: hidden, default: "2027-01-01"}
+          - {label: 页面类型, name: type, widget: hidden, default: about}
+          - {label: 顶部图, name: top_img, widget: hidden, default: /assets/images/bg-home-desktop.webp}
+          - {label: 正文, name: body, widget: markdown}
+      - label: 友人帐
+        name: friends
+        file: "source/friends/index.md"
+        fields:
+          - {label: 标题, name: title, widget: string}
+          - {label: 日期, name: date, widget: hidden, default: "2027-01-01"}
+          - {label: 页面类型, name: type, widget: hidden, default: link}
+          - {label: 顶部图, name: top_img, widget: hidden, default: /assets/images/bg-home-desktop.webp}
+          - {label: 正文, name: body, widget: markdown}
+      - label: 碎碎念
+        name: dynamic
+        file: "source/dynamic/index.md"
+        fields:
+          - {label: 标题, name: title, widget: string}
+          - {label: 日期, name: date, widget: hidden, default: "2027-01-01"}
+          - {label: 顶部图, name: top_img, widget: hidden, default: /assets/images/bg-home-desktop.webp}
+          - {label: 正文, name: body, widget: markdown}

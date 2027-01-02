@@ -1,0 +1,1 @@
+var posts=["posts/bluescreen-forensics/","posts/first-rsa/","posts/puzzle-reverse/","posts/qingcen-web-orange/","posts/why-write-blog/"];function toRandomPost(){pjax.loadUrl("/"+posts[Math.floor(Math.random()*posts.length)])}

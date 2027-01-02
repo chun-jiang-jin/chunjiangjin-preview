@@ -4,7 +4,7 @@
     <title>蓝屏取证：WinDbg 分析 Minidump 找崩溃进程</title>
     <url>/chunjiangjin-preview/posts/bluescreen-forensics/</url>
     <content><![CDATA[<h1 id="蓝屏取证（no-revolution-fail）"><a href="#蓝屏取证（no-revolution-fail）" class="headerlink" title="蓝屏取证（no-revolution-fail）"></a>蓝屏取证（no-revolution-fail）</h1><blockquote>
-<p>取证 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p>
+<p>Misc 杂项 ｜ 青岑CTF ｜ 2026-12-30 ｜ 初级</p>
 </blockquote>
 <p>小吉的机械革命笔记本又双叒叕蓝屏了！这次他不想再坐以待毙！他发来了他在 C:\Windows\Minidump\ 下的蓝屏文件，请你帮忙分析一下，让机革摆脱舍友的歧视。听说大伙看蓝屏日志都用的是 WinDbg，操作也很简单，好像要敲什么 !analyze -v？</p>
 <p>一句话：给一个蓝屏小转储 dmp，找出终止代码和故障进程，拼 flag。</p>
@@ -17,7 +17,7 @@
 <h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>蓝屏题标准流程：WinDbg 打开 dmp → !analyze -v → 读 BugCheck 名 + PROCESS_NAME。0xEF &#x3D; CRITICAL_PROCESS_DIED，关键系统进程死了就蓝屏，这次死的是 svchost.exe。</p>
 ]]></content>
       <categories>
-        <category>取证</category>
+        <category>Misc 杂项</category>
       </categories>
       <tags>
         <tag>CTF</tag>
@@ -50,7 +50,7 @@
 <h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>非标准 RSA 先看 n 的构成再写 phi。p 被异或就找 key，key 短就 MD5 在线查。异或泄露看比特长度差：key 比 p 短多少，高位就泄露多少。</p>
 ]]></content>
       <categories>
-        <category>密码</category>
+        <category>Crypto 密码</category>
       </categories>
       <tags>
         <tag>CTF</tag>
@@ -82,7 +82,7 @@
 </ul>
 ]]></content>
       <categories>
-        <category>Reverse</category>
+        <category>Reverse 逆向</category>
       </categories>
       <tags>
         <tag>CTF</tag>
@@ -117,7 +117,7 @@
 <h2 id="复盘"><a href="#复盘" class="headerlink" title="复盘"></a>复盘</h2><p>签到题，考点就三个：源码注释泄露、session 不加密、时限脚本。</p>
 ]]></content>
       <categories>
-        <category>Web</category>
+        <category>Web 安全</category>
       </categories>
       <tags>
         <tag>CTF</tag>

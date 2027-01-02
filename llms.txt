@@ -1,0 +1,21 @@
+# 春将近的小窝
+
+> 信息安全学习者，记录打题与成长。CTF writeup、打靶记录、学习记录与生活随笔，面向入门小白与同行。
+
+## 文章
+
+- [为什么写博客](https://chunjiangjin.us.ci/2027/01/01/why-write-blog/): 开篇，为什么开始写、写给谁看
+- [蓝屏取证](https://chunjiangjin.us.ci/categories/Misc/): Misc 杂项分类下的取证题记录
+- [初识 RSA](https://chunjiangjin.us.ci/categories/Crypto/): Crypto 密码分类
+- [青岑 CTF Web](https://chunjiangjin.us.ci/categories/Web/): Web 安全分类
+- [PUZZLE 逆向](https://chunjiangjin.us.ci/categories/Reverse/): Reverse 逆向分类
+
+## 站点
+
+- [归档](https://chunjiangjin.us.ci/archives/)
+- [分类](https://chunjiangjin.us.ci/categories/)
+- [碎碎念](https://chunjiangjin.us.ci/dynamic/)
+- [友人帐](https://chunjiangjin.us.ci/friends/)
+- [关于](https://chunjiangjin.us.ci/about/)
+- [RSS](https://chunjiangjin.us.ci/atom.xml)
+- [Sitemap](https://chunjiangjin.us.ci/sitemap.xml)
